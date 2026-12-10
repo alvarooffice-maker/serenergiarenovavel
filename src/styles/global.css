@@ -29,6 +29,7 @@ body {
    LAYOUT
 ═══════════════════════════════ */
 .page { position:relative; z-index:1; }
+main.conteudo { display:contents; }
 
 /* ── DIVIDER ── */
 .section-divider {

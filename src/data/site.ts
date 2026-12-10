@@ -3,6 +3,9 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/ser.energiarenovavel/';
 export const INSTAGRAM_HANDLE = '@ser.energiarenovavel';
 export const EMAIL = 'serenergiarenovavel.pa@gmail.com';
 export const TELEFONE = '(91) 99356-0305';
+/** Códigos de verificação do Google Search Console e do Bing Webmaster (meta invisível). Vazio = não vai para a página. */
+export const VERIFICACAO_GOOGLE = 'Z1XbfydVxnXFyQNlxzb7gNzsLrZTyBS69_AXPxoiPMc';
+export const VERIFICACAO_BING = '';
 import { EMPRESA } from './prova-social';
 
 export const CNPJ = EMPRESA.cnpj;

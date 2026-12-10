@@ -1,21 +1,29 @@
 ---
+import Contador from '../components/Contador.astro';
+import Rapido from '../components/Rapido.astro';
 import { getImage } from 'astro:assets';
 import logo from '../assets/ser_logo.jpg';
+import '../styles/fontes.css';
 import '../styles/global.css';
+import { schemaEmpresa } from '../data/schema';
+import { VERIFICACAO_GOOGLE, VERIFICACAO_BING } from '../data/site';
 
 interface Props {
   title?: string;
   description?: string;
+  schema?: object[];
 }
 
 const {
   title = 'SER Energia Renovável | Energia Solar em Belém/PA',
   description = 'SER Energia Renovável — Energia solar residencial, comercial e rural em Belém/PA. Mais de 500 sistemas instalados, do projeto à homologação.',
+  schema = [],
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = await getImage({ src: logo, width: 1200, format: 'jpg' });
 const ogImageUrl = new URL(ogImage.src, Astro.site);
+const esquemas = [schemaEmpresa(ogImageUrl.href), ...schema];
 ---
 
 <!DOCTYPE html>
@@ -38,10 +46,19 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImageUrl} />
+  {esquemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  {VERIFICACAO_GOOGLE && <meta name="google-site-verification" content={VERIFICACAO_GOOGLE} />}
+  {VERIFICACAO_BING && <meta name="msvalidate.01" content={VERIFICACAO_BING} />}
+
+  <!-- fontes servidas pelo próprio site (antes vinham do Google Fonts); as duas da primeira tela são pré-carregadas -->
+  <link rel="preload" as="font" type="font/woff2" href="/fontes/bebasneue-400.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/fontes/exo2.woff2" crossorigin />
+  <Rapido excluir={['/instagram/', '/vaga', '/portal.html']} />
+  <Contador />
 </head>
 <body>
   <slot />

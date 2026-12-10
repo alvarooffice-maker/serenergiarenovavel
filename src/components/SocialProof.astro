@@ -20,7 +20,7 @@ const temAlgo = aoVivo || REELS.length || INSTALACOES.length || VIDEO_DRONE || A
       <div class="reels" data-reels>
         {REELS.map((url) => (
           <div class="reel" data-reel={url}>
-            <button type="button" class="reel-capa" aria-label="Carregar Reel de cliente do Instagram">
+            <button type="button" class="reel-capa" aria-label="Reel de cliente: toque para assistir">
               <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
               <span>Reel de cliente</span>
               <small>Toque para assistir</small>
@@ -64,7 +64,16 @@ const temAlgo = aoVivo || REELS.length || INSTALACOES.length || VIDEO_DRONE || A
           <gmp-place-reviews></gmp-place-reviews>
         </gmp-place-details>
         <script is:inline>window.serGoogleOk = function () { google.maps.importLibrary('places'); };</script>
-        <script is:inline async src={`https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_KEY}&loading=async&v=weekly&callback=serGoogleOk`}></script>
+        {/* o Google Maps (≈330 KB de script) só carrega quando as avaliações chegam perto da tela */}
+        <script is:inline define:vars={{ chave: GOOGLE_MAPS_KEY }}>
+          (function () {
+            var alvo = document.querySelector('.google-ao-vivo'), feito = false;
+            function carregar() { if (feito) return; feito = true; var s = document.createElement('script'); s.async = true; s.src = 'https://maps.googleapis.com/maps/api/js?key=' + chave + '&loading=async&v=weekly&callback=serGoogleOk'; document.head.appendChild(s); }
+            if (!alvo || !('IntersectionObserver' in window)) return carregar();
+            var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); carregar(); } }, { rootMargin: '800px 0px' });
+            io.observe(alvo);
+          })();
+        </script>
         {GOOGLE_PERFIL_URL && <p style="text-align:center;margin-top:14px"><a class="link-google" href={GOOGLE_PERFIL_URL} target="_blank" rel="noopener">Ver todas as avaliações no Google</a></p>}
       </div>
     ) : AVALIACOES.length > 0 ? (
@@ -184,10 +193,17 @@ const temAlgo = aoVivo || REELS.length || INSTALACOES.length || VIDEO_DRONE || A
     });
   });
 
+  // Faz `fazer` só quando o elemento chega perto da tela (as capas pesam ~700 KB e ficam no fim da página).
+  function aoChegarPerto(el: Element, fazer: () => void) {
+    if (!('IntersectionObserver' in window)) return fazer();
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fazer(); } }, { rootMargin: '800px 0px' });
+    io.observe(el);
+  }
+
   // Capa real de cada Reel (vem do Instagram pela API e fica guardada no nosso servidor). Sem ela, segue o quadro roxo de sempre.
   fetch('/instagram/reels.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d || !Array.isArray(d.itens)) return;
-    document.querySelectorAll<HTMLElement>('[data-reel]').forEach((box) => {
+    document.querySelectorAll<HTMLElement>('[data-reel]').forEach((box) => aoChegarPerto(box, () => {
       const codigo = /instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/.exec(box.dataset.reel || '')?.[1];
       const item = d.itens.find((i: { codigo: string; imagem: string }) => i.codigo === codigo);
       const capa = box.querySelector<HTMLElement>('.reel-capa');
@@ -196,7 +212,7 @@ const temAlgo = aoVivo || REELS.length || INSTALACOES.length || VIDEO_DRONE || A
         capa.style.backgroundSize = 'cover';
         capa.style.backgroundPosition = 'center';
       }
-    });
+    }));
   }).catch(() => { /* sem capas: o quadro roxo continua */ });
 
   // Vídeo de drone: só baixa e toca quando aparece na tela; pausa ao sair.

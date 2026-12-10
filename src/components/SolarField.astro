@@ -1,0 +1,148 @@
+---
+// Campo de placas solares interativo da primeira dobra: o mouse (ou o dedo) é o sol.
+// Só canvas + CSS, sem biblioteca; pausa quando o hero sai da tela.
+---
+
+<canvas class="campo" aria-hidden="true"></canvas>
+<p class="dica" aria-live="polite"><span class="dica-sol"></span><span class="dica-texto">Mova o mouse: você é o sol</span></p>
+
+<style>
+  .campo { position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0; animation:fadeIn 2s ease 1.6s forwards; }
+  .dica { position:absolute; z-index:2; left:28px; top:96px; display:flex; align-items:center; gap:10px;
+    padding:8px 16px 8px 10px; border-radius:40px; border:1px solid rgba(255,216,102,.25); background:rgba(20,8,40,.55); backdrop-filter:blur(8px);
+    font-family:'Rajdhani',sans-serif; font-size:.8rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; color:rgba(255,236,190,.85);
+    opacity:0; animation:fadeUp .9s ease 2.8s forwards; }
+  .dica-sol { width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 40% 40%, #fffbea, #ffd866 55%, #ffa92e);
+    box-shadow:0 0 12px #ffc83d; animation:dicaPulso 2.4s ease-in-out infinite; }
+  @keyframes dicaPulso { 50% { box-shadow:0 0 22px 4px #ffc83d; } }
+  .dica-texto :global(b) { color:#fff; font-variant-numeric:tabular-nums; }
+  @media (max-width:820px) { .dica { left:50%; transform:translateX(-50%); top:80px; animation-name:fadeIn; font-size:.72rem; } }
+  @media (prefers-reduced-motion: reduce) { .campo { animation:none; opacity:1; } .dica { display:none; } }
+</style>
+
+<script>
+  (() => {
+    const hero = document.getElementById('hero');
+    const cv = hero.querySelector('.campo');
+    const ctx = cv.getContext('2d');
+    const dica = hero.querySelector('.dica-texto');
+    const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const toque = matchMedia('(pointer: coarse)').matches;
+    if (toque) dica.textContent = 'Arraste o dedo: você é o sol';
+
+    let W, H, dpr, y0, k, cw, dz, celulas = [];
+    const zPerto = 1.1, zLonge = 6;
+    // luz: posição atual, alvo e se a pessoa está controlando
+    const luz = { x: 0, y: 0, ax: 0, ay: 0, manual: false, ultimo: 0 };
+    let kwh = 0, interagiu = false, visivel = true, t0 = performance.now();
+    const faiscas = [];
+
+    function montar() {
+      const r = hero.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const tela = Math.min(H, innerHeight);
+      y0 = tela * (W < 760 ? 0.5 : 0.56);           // horizonte
+      k = (H - y0) * zPerto;                          // fator de perspectiva
+      cw = (W / (W < 760 ? 7 : 15)) * zPerto / k;     // largura da célula no "mundo"
+      dz = cw * 1.5;
+      celulas = [];
+      for (let z = zPerto - dz; z < zLonge; z += dz) {
+        const lim = (W / 2) * (z + dz) / k + cw;
+        for (let x = -Math.ceil(lim / cw) * cw; x < lim; x += cw) celulas.push({ x, z, e: 0 });
+      }
+      if (!luz.x) { luz.x = luz.ax = W * 0.7; luz.y = luz.ay = y0 + (H - y0) * 0.5; }
+    }
+
+    const tela = (x, z) => [W / 2 + x * k / z, y0 + k / z];
+
+    function piloto(t) {
+      // sem interação, o sol passeia devagar num oito sobre o campo
+      const s = t / 7000;
+      luz.ax = W / 2 + Math.sin(s) * W * 0.36;
+      luz.ay = y0 + (H - y0) * (0.5 + Math.sin(s * 2) * 0.22);
+    }
+
+    function quadro(agora) {
+      const dt = Math.min((agora - (quadro.ant || agora)) / 1000, 0.05); quadro.ant = agora;
+      if (!luz.manual || agora - luz.ultimo > 3500) { luz.manual = false; piloto(agora - t0); }
+      const suave = luz.manual ? 0.22 : 0.04;
+      luz.x += (luz.ax - luz.x) * suave; luz.y += (luz.ay - luz.y) * suave;
+
+      ctx.clearRect(0, 0, W, H);
+      let soma = 0;
+      for (const c of celulas) {
+        const [xa, ya] = tela(c.x, c.z), [xb] = tela(c.x + cw, c.z);
+        const [xc, yc] = tela(c.x + cw, c.z + dz), [xd] = tela(c.x, c.z + dz);
+        const larg = xb - xa;
+        if (xb < -larg || xa > W + larg) continue;
+        const cx = (xa + xb + xc + xd) / 4, cy = (ya + yc) / 2;
+        const sig = Math.max(larg * 2.2, 60);
+        const d2 = (cx - luz.x) ** 2 + (cy - luz.y) ** 2;
+        const alvo = Math.exp(-d2 / (2 * sig * sig));
+        c.e = alvo > c.e ? c.e + (alvo - c.e) * 0.35 : c.e * Math.pow(0.18, dt); // acende rápido, apaga devagar (rastro)
+        soma += c.e;
+        const fundo = 1 - (c.z - zPerto) / (zLonge - zPerto);           // some no horizonte
+        const a = Math.max(fundo, 0);
+        ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, ya); ctx.lineTo(xc, yc); ctx.lineTo(xd, yc); ctx.closePath();
+        if (c.e > 0.02) {
+          const e = c.e;
+          // roxo da marca quando fraco, dourado quando forte
+          const r = Math.round(123 + (255 - 123) * e), g = Math.round(47 + (200 - 47) * e * e), b = Math.round(190 - 130 * e);
+          ctx.fillStyle = `rgba(${r},${g},${b},${(0.1 + e * 0.75) * a})`;
+          ctx.fill();
+          if (e > 0.55 && faiscas.length < 90 && Math.random() < e * 0.05 * (dt * 60))
+            faiscas.push({ x: c.x + cw / 2, z: c.z + dz / 2, v: 0.6 + Math.random() * 0.8 });
+        }
+        ctx.strokeStyle = `rgba(200,180,255,${0.07 * a})`; ctx.lineWidth = 1; ctx.stroke();
+      }
+
+      // faíscas de energia correndo para o horizonte
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = faiscas.length - 1; i >= 0; i--) {
+        const f = faiscas[i];
+        const [x1, y1] = tela(f.x, f.z);
+        f.z += f.v * dt * (f.z * 0.9);
+        const [x2, y2] = tela(f.x, f.z);
+        const a = 1 - (f.z - zPerto) / (zLonge - zPerto);
+        if (a <= 0) { faiscas.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(255,216,102,${a})`; ctx.lineWidth = 2 * a + 0.5;
+        ctx.beginPath(); ctx.moveTo(x1, y1 + (y1 - y2) * 3); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      // o "sol" que a pessoa carrega
+      const g = ctx.createRadialGradient(luz.x, luz.y, 0, luz.x, luz.y, 180);
+      g.addColorStop(0, 'rgba(255,236,170,.35)'); g.addColorStop(.25, 'rgba(255,200,61,.12)'); g.addColorStop(1, 'rgba(192,132,252,0)');
+      ctx.fillStyle = g; ctx.fillRect(luz.x - 180, luz.y - 180, 360, 360);
+      ctx.globalCompositeOperation = 'source-over';
+
+      if (interagiu) {
+        kwh += soma * dt * 0.0004;
+        dica.innerHTML = `${toque ? 'Você gerou' : 'Você já gerou'} <b>${kwh.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} kWh</b>`;
+      }
+      if (visivel && !reduzir) requestAnimationFrame(quadro);
+    }
+
+    function mover(x, y) {
+      const r = hero.getBoundingClientRect();
+      luz.ax = x - r.left; luz.ay = y - r.top; luz.manual = true; luz.ultimo = performance.now();
+      if (!interagiu) { interagiu = true; luz.x += (luz.ax - luz.x) * 0.5; }
+      if (reduzir) quadro(performance.now());
+    }
+    hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mover(e.clientX, e.clientY); });
+    hero.addEventListener('touchmove', (e) => mover(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    hero.addEventListener('touchstart', (e) => mover(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+    // só desenha quando o hero está na tela (economiza bateria)
+    new IntersectionObserver(([e]) => {
+      const antes = visivel; visivel = e.isIntersecting && !document.hidden;
+      if (visivel && !antes && !reduzir) { quadro.ant = 0; requestAnimationFrame(quadro); }
+    }).observe(hero);
+    addEventListener('resize', montar);
+    montar();
+    // começa depois que a página terminou de carregar: não disputa o processador com a primeira pintura do texto
+    const comecar = () => requestAnimationFrame(quadro);
+    if (document.readyState === 'complete') comecar(); else addEventListener('load', comecar, { once: true });
+  })();
+</script>

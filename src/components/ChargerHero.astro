@@ -1,0 +1,123 @@
+---
+// Fundo da abertura da página do carregador: placa solar → carregador de parede → carro carregando.
+// Ciclo de 10 s: a carga do carro sobe com a energia do sol → "carga completa" (faróis acendem) → recomeça.
+// Só SVG + CSS, no mesmo traço do BatteryHero; parado para quem desativou animações.
+---
+
+<div class="ch" aria-hidden="true">
+  <svg class="ch-defs" width="0" height="0">
+  <defs>
+    <g id="ch-carro">
+      <path class="ch-lataria" d="M1172,590 V572 Q1172,558 1188,556 L1232,551 L1262,525 Q1269,518 1280,518 H1338 Q1350,518 1358,526 L1384,551 L1408,555 Q1424,559 1424,575 V590 H1398 M1352,590 H1246 M1200,590 H1172" />
+      <path class="ch-vidro" d="M1270,528 H1312 V549 H1247 Z M1320,528 H1342 Q1347,528 1351,532 L1368,549 H1320 Z" />
+      <circle class="ch-roda" cx="1223" cy="592" r="19" /><circle class="ch-calota" cx="1223" cy="592" r="7" />
+      <circle class="ch-roda" cx="1375" cy="592" r="19" /><circle class="ch-calota" cx="1375" cy="592" r="7" />
+      <rect class="ch-porta" x="1178" y="562" width="10" height="9" rx="2" />
+      <path class="ch-farol" d="M1412,566 H1422" />
+    </g>
+  </defs>
+  </svg>
+
+  <svg class="ch-d" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax meet">
+
+    <g class="ch-sol"><circle cx="390" cy="22" r="40" class="ch-halo" /><circle cx="390" cy="22" r="15" class="ch-nucleo" /></g>
+    <g class="ch-placa">
+      <polygon points="120,70 300,50 320,135 140,155" />
+      <path d="M180,63 L200,148 M240,57 L260,142 M130,112 L310,92" />
+    </g>
+
+    <path class="ch-fio" d="M160,153 V612 H1196 V552" /><path class="ch-flui" d="M160,153 V612 H1196 V552" />
+    <path class="ch-cabo" d="M1196,552 C1196,604 1234,606 1244,581" /><path class="ch-flui ch-flui-cabo" d="M1196,552 C1196,604 1234,606 1244,581" />
+
+    <g class="ch-wallbox">
+      <rect x="1180" y="492" width="32" height="60" rx="7" />
+      <rect class="ch-tela" x="1187" y="500" width="18" height="11" rx="2" />
+      <path class="ch-raio" d="M1198,518 L1191,530 H1197 L1194,540 L1202,527 H1196 Z" />
+    </g>
+
+    <g transform="translate(1424 612) scale(.75) translate(-1424 -612)"><use href="#ch-carro" /></g>
+
+    <g class="ch-carga">
+      <rect class="ch-carga-borda" x="1282" y="508" width="104" height="18" rx="9" />
+      <rect class="ch-carga-nivel" x="1286" y="512" width="96" height="10" rx="5" />
+      <path class="ch-carga-raio" d="M1402,507 L1393,520 H1400 L1396,531 L1408,516 H1401 Z" />
+    </g>
+    <g class="ch-selo"><rect x="1150" y="440" width="270" height="34" rx="17" /><circle cx="1170" cy="457" r="5" /><text x="1183" y="462">CARGA COMPLETA · 100% SOL</text></g>
+  </svg>
+
+  <svg class="ch-m" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax meet">
+    <g class="ch-sol"><circle cx="128" cy="24" r="20" class="ch-halo" /><circle cx="128" cy="24" r="8" class="ch-nucleo" /></g>
+    <g class="ch-placa"><polygon points="20,40 100,30 108,70 28,80" /><path d="M47,37 L55,76 M74,33 L82,73 M24,58 L104,49" /></g>
+    <path class="ch-fio" d="M64,78 V212 H244 V186" /><path class="ch-flui" d="M64,78 V212 H244 V186" />
+    <path class="ch-cabo" d="M244,186 C244,208 262,208 270,190" /><path class="ch-flui ch-flui-cabo" d="M244,186 C244,208 262,208 270,190" />
+    <g class="ch-wallbox">
+      <rect x="234" y="150" width="20" height="36" rx="4" />
+      <rect class="ch-tela" x="238" y="155" width="12" height="7" rx="2" />
+    </g>
+    <g transform="translate(264 165) scale(.5) translate(-1172 -518)"><use href="#ch-carro" /></g>
+    <g class="ch-carga">
+      <rect class="ch-carga-borda" x="300" y="138" width="70" height="12" rx="6" />
+      <rect class="ch-carga-nivel" x="303" y="141" width="64" height="6" rx="3" />
+    </g>
+    <g class="ch-selo"><rect x="200" y="62" width="186" height="26" rx="13" /><circle cx="214" cy="75" r="4" /><text x="224" y="79">CARGA COMPLETA · 100% SOL</text></g>
+  </svg>
+</div>
+
+<style>
+  .ch { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; animation: chEntra 1.6s ease .8s forwards; }
+  @keyframes chEntra { to { opacity: 1; } }
+  .ch svg { position: absolute; left: 0; width: 100%; }
+  .ch .ch-defs { width: 0; height: 0; }
+  .ch-d { top: 0; height: 100%; }
+  .ch-m { display: none; bottom: 8px; height: 230px; }
+  @media (max-width: 760px) { .ch-d { display: none; } .ch-m { display: block; } }
+
+  .ch svg { --t: 10s; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .ch-placa polygon { fill: rgba(91,42,158,.25); stroke: rgba(200,200,232,.5); stroke-width: 1.5; }
+  .ch-placa path { stroke: rgba(200,200,232,.35); stroke-width: 1.2; }
+  .ch-halo { fill: rgba(255,200,61,.18); stroke: none; }
+  .ch-nucleo { fill: #FFD866; stroke: none; filter: drop-shadow(0 0 10px #FFC83D); }
+
+  .ch-wallbox rect:first-child { fill: rgba(20,8,40,.7); stroke: rgba(200,200,232,.55); stroke-width: 1.5; }
+  .ch-tela { fill: #FFC83D; stroke: none; animation: chTela var(--t) linear infinite; }
+  .ch-raio { fill: #FFD866; stroke: none; animation: chPisca 1.2s ease-in-out infinite; }
+
+  .ch-lataria { fill: rgba(20,8,40,.7); stroke: rgba(200,200,232,.6); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .ch-vidro { fill: rgba(91,42,158,.35); stroke: rgba(200,200,232,.35); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .ch-roda { fill: rgba(10,4,22,.9); stroke: rgba(200,200,232,.55); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .ch-calota { fill: rgba(200,200,232,.35); stroke: none; }
+  .ch-porta { fill: #FFC83D; stroke: none; filter: drop-shadow(0 0 4px #FFC83D); }
+  .ch-farol { stroke: #FFE7A3; stroke-width: 4; opacity: .25; vector-effect: non-scaling-stroke; animation: chFarol var(--t) linear infinite; }
+
+  .ch-fio, .ch-cabo { stroke: rgba(192,132,252,.18); stroke-width: 2; }
+  .ch-cabo { stroke: rgba(200,200,232,.4); stroke-width: 3; }
+  .ch-flui { stroke: #FFD866; stroke-width: 2.4; stroke-dasharray: 8 12; animation: chCorre 1s linear infinite, chFluxo var(--t) linear infinite; }
+  .ch-flui-cabo { filter: drop-shadow(0 0 4px rgba(255,200,61,.7)); }
+  .ch-m .ch-flui { stroke-width: 1.8; stroke-dasharray: 5 8; }
+  @keyframes chCorre { to { stroke-dashoffset: -20; } }
+
+  .ch-carga-borda { fill: rgba(20,8,40,.7); stroke: rgba(200,200,232,.5); stroke-width: 1.4; }
+  .ch-carga-nivel { fill: #FFC83D; stroke: none; transform-box: fill-box; transform-origin: left; animation: chNivel var(--t) ease-in-out infinite; }
+  .ch-carga-raio { fill: #FFD866; stroke: none; animation: chPisca 1.2s ease-in-out infinite; }
+
+  .ch-selo { opacity: 0; animation: chSelo var(--t) ease infinite; }
+  .ch-selo rect { fill: rgba(20,8,40,.85); stroke: rgba(255,200,61,.5); }
+  .ch-selo circle { fill: #7CE38B; stroke: none; }
+  .ch-selo text { fill: #FFE7A3; stroke: none; font: 700 12px 'Rajdhani', sans-serif; letter-spacing: .12em; }
+  .ch-m .ch-selo text { font-size: 9px; }
+
+  /* 0–72% carregando · 72–94% carga completa · 94–100% recomeça */
+  @keyframes chNivel { 0% { transform: scaleX(.18); } 72%, 94% { transform: scaleX(1); } 100% { transform: scaleX(.18); } }
+  @keyframes chFluxo { 0%, 72% { opacity: 1; } 74%, 95% { opacity: 0; } 97%, 100% { opacity: 1; } }
+  @keyframes chTela { 0%, 72% { fill: #FFC83D; } 73%, 94% { fill: #7CE38B; } 95%, 100% { fill: #FFC83D; } }
+  @keyframes chFarol { 0%, 72% { opacity: .25; } 74%, 92% { opacity: 1; filter: drop-shadow(0 0 8px #FFE7A3); } 95%, 100% { opacity: .25; } }
+  @keyframes chSelo { 0%, 71% { opacity: 0; transform: translateY(6px); } 75%, 91% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(-4px); } }
+  @keyframes chPisca { 50% { opacity: .35; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ch, .ch * { animation: none !important; }
+    .ch { opacity: 1; }
+    .ch-selo { opacity: 0; }
+    .ch-carga-nivel { transform: scaleX(.8); }
+  }
+</style>

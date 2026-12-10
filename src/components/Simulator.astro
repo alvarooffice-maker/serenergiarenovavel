@@ -381,6 +381,7 @@ const config = JSON.stringify({ ...SIMULADOR, endpoint: LEAD_ENDPOINT, whatsapp:
           }),
         });
         falhou = !resp.ok;
+        if (resp.ok) (window as any).registrarConversao?.('simulador'); // Google Ads (só se estiver ligado)
       } catch {
         falhou = true;
       } finally {

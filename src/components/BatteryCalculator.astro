@@ -1,0 +1,277 @@
+---
+// Calculadora de baterias para o cliente: marca o que quer manter ligado quando a energia cair e vê quantas baterias precisa.
+// A conta é a mesma do SER Hub (src/data/baterias.ts). O resultado vira uma mensagem pronta no WhatsApp.
+import { APARELHOS, AUTONOMIAS, AUTONOMIA_PADRAO, KWH_POR_BATERIA, FATOR_SEGURANCA, DESCARGA_UTIL } from '../data/baterias';
+import { WHATSAPP_URL, WHATSAPP_ICON_PATH } from '../data/site';
+
+const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BATERIA, fator: FATOR_SEGURANCA, descarga: DESCARGA_UTIL, whatsapp: WHATSAPP_URL });
+---
+
+<section id="calculadora-baterias">
+  <div class="sec-header reveal">
+    <p class="sec-eyebrow">Calculadora</p>
+    <h2 class="sec-title">Quantas baterias<br>você precisa?</h2>
+    <p class="sec-sub">Marque o que precisa continuar ligado quando a energia cair e veja a estimativa na hora.</p>
+  </div>
+
+  <div class="bat-box reveal" data-config={config}>
+    <div class="bat-escolhas">
+      <fieldset class="bat-bloco">
+        <legend class="bat-label"><b>1</b> Quanto tempo sem energia?</legend>
+        <div class="bat-chips">
+          {AUTONOMIAS.map((a) => (
+            <label class="bat-chip">
+              <input type="radio" name="autonomia" value={a.horas} checked={a.horas === AUTONOMIA_PADRAO} />
+              <span><b>{a.horas}h</b> {a.rotulo}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="bat-bloco">
+        <legend class="bat-label"><b>2</b> O que precisa ficar ligado?</legend>
+        <div class="bat-aparelhos">
+          {APARELHOS.map((a, i) => (
+            <div class="bat-ap" data-i={i}>
+              <button class="bat-ap-toggle" type="button" aria-pressed="false">
+                <span class="bat-ap-icone" aria-hidden="true">{a.icone}</span>
+                <span class="bat-ap-nome">{a.nome}</span>
+                <span class="bat-ap-w">{a.potencia} W</span>
+              </button>
+              <div class="bat-qtd" hidden>
+                <button type="button" data-menos aria-label={`Menos ${a.nome}`}>−</button>
+                <output aria-live="polite">{a.qtd}</output>
+                <button type="button" data-mais aria-label={`Mais ${a.nome}`}>+</button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p class="bat-outro">Tem outro aparelho? A gente inclui no orçamento pelo WhatsApp.</p>
+      </fieldset>
+    </div>
+
+    <aside class="bat-resultado" aria-live="polite">
+      <p class="bat-vazio" data-vazio>Marque ao menos um aparelho para ver quantas baterias você precisa.</p>
+      <div class="bat-cheio" data-cheio hidden>
+        <div class="bat-pilhas" data-pilhas aria-hidden="true"></div>
+        <div class="bat-num"><strong data-out="baterias"></strong> <span data-out="palavra"></span></div>
+        <p class="bat-de">de {KWH_POR_BATERIA} kWh · <span data-out="capacidade"></span> kWh no total</p>
+        <p class="bat-resumo">Por <b data-out="horas"></b> sem energia, ficam ligados: <span data-out="lista"></span>.</p>
+        <p class="bat-energia">Energia necessária: <b data-out="energia"></b></p>
+        <a class="btn-primary bat-cta" data-whatsapp href={WHATSAPP_URL} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d={WHATSAPP_ICON_PATH}/></svg>
+          <span>Quero orçamento dessas baterias</span>
+        </a>
+      </div>
+      <p class="bat-nota">Estimativa com 20% de perdas e 80% de descarga útil. O dimensionamento final, com o inversor, é feito pela nossa equipe técnica.</p>
+    </aside>
+  </div>
+
+  <a class="bat-barra" data-barra href="#calculadora-baterias" hidden>
+    <span>🔋 <b data-out="baterias"></b> <span data-out="palavra"></span></span>
+    <span>Ver resultado ↓</span>
+  </a>
+</section>
+
+<style>
+  #calculadora-baterias { padding: 90px 24px; }
+  .bat-box {
+    max-width: 1080px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px;
+    padding: 40px;
+    border: 1px solid rgba(155,89,208,0.35);
+    border-radius: 12px;
+    background:
+      radial-gradient(ellipse 70% 80% at 50% 0%, rgba(107,47,160,0.18) 0%, transparent 70%),
+      rgba(19,8,37,0.85);
+  }
+  .bat-escolhas { display: grid; gap: 34px; min-width: 0; }
+  .bat-bloco { border: 0; min-width: 0; display: grid; gap: 14px; }
+  .bat-label {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    font-family: 'Rajdhani', sans-serif; font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--silver-bright);
+  }
+  .bat-label b {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; font-size: .85rem;
+  }
+
+  .bat-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .bat-chip { position: relative; cursor: pointer; }
+  .bat-chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .bat-chip span {
+    display: inline-block; padding: 9px 16px;
+    border: 1px solid rgba(155,89,208,0.4); border-radius: 40px;
+    background: rgba(107,47,160,0.12);
+    font-size: .9rem; color: rgba(220,210,240,0.9); transition: all .2s;
+  }
+  .bat-chip span b { font-family: 'Rajdhani', sans-serif; font-size: 1rem; margin-right: 4px; color: #fff; }
+  .bat-chip:hover span { border-color: var(--purple-glow); }
+  .bat-chip input:checked + span { background: linear-gradient(135deg, #7c3aed, #5b21b6); border-color: var(--purple-glow); color: #fff; }
+  .bat-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(192,132,252,0.5); }
+
+  .bat-aparelhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .bat-ap { position: relative; display: grid; }
+  .bat-ap-toggle {
+    display: grid; justify-items: start; gap: 6px; padding: 16px 14px 18px; text-align: left; cursor: pointer;
+    border: 1px solid rgba(155,89,208,0.3); border-radius: 10px; background: rgba(107,47,160,0.08);
+    color: var(--silver); font: inherit; transition: border-color .2s, background .2s, transform .15s;
+  }
+  .bat-ap-toggle:hover { border-color: var(--purple-glow); transform: translateY(-2px); }
+  .bat-ap-toggle:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(192,132,252,0.5); }
+  .bat-ap-icone { font-size: 1.7rem; line-height: 1; filter: grayscale(.6); opacity: .75; transition: all .2s; }
+  .bat-ap-nome { font-size: .92rem; line-height: 1.3; color: rgba(230,224,245,.9); }
+  .bat-ap-w { font-family: 'Rajdhani', sans-serif; font-size: .8rem; letter-spacing: .08em; color: rgba(192,132,252,.7); }
+  .bat-ap.ativo .bat-ap-toggle {
+    border-color: #FFC83D; background: linear-gradient(160deg, rgba(255,200,61,.14), rgba(107,47,160,.18));
+    box-shadow: 0 0 22px rgba(255,200,61,.15);
+  }
+  .bat-ap.ativo .bat-ap-icone { filter: none; opacity: 1; }
+  .bat-ap.ativo .bat-ap-toggle { padding-bottom: 52px; }
+  .bat-qtd {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-radius: 30px; background: rgba(10,5,20,.7); border: 1px solid rgba(255,200,61,.35);
+  }
+  .bat-qtd[hidden] { display: none; }
+  .bat-qtd button { width: 34px; height: 30px; border: 0; background: none; color: #FFC83D; font-size: 1.2rem; cursor: pointer; }
+  .bat-qtd output { font-family: 'Rajdhani', sans-serif; font-weight: 700; color: #fff; }
+  .bat-outro { font-size: .85rem; color: rgba(200,200,224,.6); }
+
+  .bat-resultado {
+    align-self: start; position: sticky; top: 100px;
+    display: grid; gap: 14px; padding: 28px 24px;
+    border: 1px solid rgba(255,200,61,.25); border-radius: 12px;
+    background: rgba(10,5,20,.6); text-align: center;
+  }
+  .bat-vazio { color: rgba(200,200,224,.7); line-height: 1.6; padding: 20px 0; }
+  .bat-cheio { display: grid; gap: 12px; }
+  .bat-cheio[hidden] { display: none; }
+  .bat-pilhas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 64px; }
+  .bat-pilhas :global(.bat-pilha) {
+    position: relative; width: 30px; height: 56px; border: 2px solid rgba(232,232,255,.7); border-radius: 6px;
+    animation: batEntra .4s cubic-bezier(.2,.9,.4,1.3) both;
+  }
+  .bat-pilhas :global(.bat-pilha)::before { content: ''; position: absolute; top: -7px; left: 8px; right: 8px; height: 5px; border-radius: 2px 2px 0 0; background: rgba(232,232,255,.7); }
+  .bat-pilhas :global(.bat-pilha)::after {
+    content: ''; position: absolute; left: 3px; right: 3px; bottom: 3px; height: calc(100% - 6px); border-radius: 3px;
+    background: linear-gradient(0deg, #FFA92E, #FFD866); transform-origin: bottom; animation: batEnche .7s ease-out both;
+    box-shadow: 0 0 12px rgba(255,200,61,.6);
+  }
+  .bat-pilhas :global(.bat-pilha.mais) { display: grid; place-items: center; border-style: dashed; font-family: 'Rajdhani', sans-serif; font-weight: 700; color: #FFD866; }
+  .bat-pilhas :global(.bat-pilha.mais)::before, .bat-pilhas :global(.bat-pilha.mais)::after { display: none; }
+  @keyframes batEntra { from { opacity: 0; transform: translateY(10px) scale(.8); } }
+  @keyframes batEnche { from { transform: scaleY(0); } }
+  .bat-num { font-family: 'Bebas Neue', sans-serif; line-height: 1; color: var(--silver-bright); }
+  .bat-num strong {
+    font-weight: 400; font-size: 4.2rem;
+    background: linear-gradient(135deg, #FFE7A3, #FFC83D); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .bat-num span { font-size: 1.8rem; letter-spacing: .04em; }
+  .bat-de { font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; color: rgba(255,216,102,.85); }
+  .bat-resumo { font-size: .92rem; line-height: 1.6; color: rgba(220,215,240,.85); }
+  .bat-energia { font-size: .85rem; color: rgba(200,200,224,.65); }
+  .bat-cta { justify-content: center; padding: 15px 18px; font-size: .9rem; letter-spacing: .1em; }
+  .bat-nota { font-size: .75rem; line-height: 1.5; color: rgba(200,200,224,.45); }
+
+  .bat-barra {
+    position: fixed; left: 16px; right: 88px; bottom: 18px; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 18px; border-radius: 40px; text-decoration: none;
+    background: rgba(20,8,40,.92); border: 1px solid rgba(255,200,61,.45); backdrop-filter: blur(8px);
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: #fff;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  }
+  .bat-barra b { color: #FFD866; font-size: 1.1rem; }
+  .bat-barra[hidden] { display: none; }
+
+  @media (max-width: 900px) {
+    .bat-box { grid-template-columns: 1fr; padding: 28px 18px; }
+    .bat-resultado { position: static; }
+  }
+  @media (min-width: 901px) { .bat-barra { display: none !important; } }
+  @media (max-width: 420px) { .bat-aparelhos { grid-template-columns: 1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .bat-pilhas :global(.bat-pilha), .bat-pilhas :global(.bat-pilha)::after { animation: none; } }
+</style>
+
+<script>
+  type Aparelho = { icone: string; nome: string; potencia: number; qtd: number; horas: number };
+  type Config = { aparelhos: Aparelho[]; kwhPorBateria: number; fator: number; descarga: number; whatsapp: string };
+
+  const box = document.querySelector<HTMLElement>('#calculadora-baterias .bat-box');
+  if (box) {
+    const cfg: Config = JSON.parse(box.dataset.config || '{}');
+    const secao = box.closest('section')!;
+    const ativos = new Map<number, number>(); // índice → quantidade
+    const outs = (nome: string) => secao.querySelectorAll<HTMLElement>(`[data-out="${nome}"]`);
+    const escrever = (nome: string, texto: string) => outs(nome).forEach((el) => (el.textContent = texto));
+    const fmt = (n: number, casas = 1) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    let ultimoTotal = -1;
+
+    function calcular() {
+      const horas = Number(box!.querySelector<HTMLInputElement>('input[name="autonomia"]:checked')?.value || 6);
+      let consumoWh = 0;
+      const nomes: string[] = [];
+      ativos.forEach((qtd, i) => {
+        const a = cfg.aparelhos[i];
+        consumoWh += qtd * a.potencia * Math.min(a.horas, horas);
+        nomes.push(`${qtd > 1 ? qtd + '× ' : ''}${a.nome}`);
+      });
+      const energia = (consumoWh * cfg.fator) / cfg.descarga / 1000;
+      const baterias = consumoWh ? Math.ceil(energia / cfg.kwhPorBateria) : 0;
+
+      secao.querySelector<HTMLElement>('[data-vazio]')!.hidden = baterias > 0;
+      secao.querySelector<HTMLElement>('[data-cheio]')!.hidden = baterias === 0;
+      escrever('baterias', String(baterias));
+      escrever('palavra', baterias === 1 ? 'bateria' : 'baterias');
+      escrever('capacidade', String(baterias * cfg.kwhPorBateria));
+      escrever('horas', `${horas} horas`);
+      escrever('lista', nomes.join(', '));
+      escrever('energia', `${fmt(energia)} kWh`);
+
+      if (baterias !== ultimoTotal) {
+        const pilhas = secao.querySelector<HTMLElement>('[data-pilhas]')!;
+        const visiveis = Math.min(baterias, 8);
+        pilhas.innerHTML = Array.from({ length: visiveis }, (_, k) => `<i class="bat-pilha" style="animation-delay:${k * 60}ms"></i>`).join('')
+          + (baterias > 8 ? `<i class="bat-pilha mais">+${baterias - 8}</i>` : '');
+        ultimoTotal = baterias;
+      }
+
+      const texto = `Olá! Fiz a calculadora de baterias no site. Quero manter ligado por ${horas} horas sem energia: ${nomes.join(', ')}. `
+        + `Deu ${baterias} ${baterias === 1 ? 'bateria' : 'baterias'} de ${cfg.kwhPorBateria} kWh (${fmt(energia)} kWh). Pode me passar um orçamento?`;
+      secao.querySelector<HTMLAnchorElement>('[data-whatsapp]')!.href = `${cfg.whatsapp}?text=${encodeURIComponent(texto)}`;
+      atualizarBarra();
+    }
+
+    // No celular, uma barrinha mostra o total enquanto a pessoa marca os aparelhos.
+    const barra = secao.querySelector<HTMLElement>('[data-barra]')!;
+    const resultado = secao.querySelector<HTMLElement>('.bat-resultado')!;
+    let escolhasNaTela = false, resultadoNaTela = false;
+    function atualizarBarra() { barra.hidden = !(ativos.size > 0 && escolhasNaTela && !resultadoNaTela); }
+    new IntersectionObserver(([e]) => { escolhasNaTela = e.isIntersecting; atualizarBarra(); }).observe(secao.querySelector('.bat-escolhas')!);
+    new IntersectionObserver(([e]) => { resultadoNaTela = e.isIntersecting; atualizarBarra(); }, { threshold: 0.3 }).observe(resultado);
+    barra.addEventListener('click', (ev) => { ev.preventDefault(); resultado.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+
+    box.querySelectorAll<HTMLElement>('.bat-ap').forEach((el) => {
+      const i = Number(el.dataset.i);
+      const qtdBox = el.querySelector<HTMLElement>('.bat-qtd')!;
+      const saida = qtdBox.querySelector('output')!;
+      const toggle = el.querySelector<HTMLButtonElement>('.bat-ap-toggle')!;
+      const definir = (qtd: number) => {
+        if (qtd <= 0) ativos.delete(i); else ativos.set(i, Math.min(qtd, 20));
+        const ativo = ativos.has(i);
+        el.classList.toggle('ativo', ativo);
+        toggle.setAttribute('aria-pressed', String(ativo));
+        qtdBox.hidden = !ativo;
+        saida.textContent = String(ativos.get(i) ?? cfg.aparelhos[i].qtd);
+        calcular();
+      };
+      toggle.addEventListener('click', () => definir(ativos.has(i) ? 0 : cfg.aparelhos[i].qtd));
+      qtdBox.querySelector('[data-mais]')!.addEventListener('click', () => definir((ativos.get(i) ?? 0) + 1));
+      qtdBox.querySelector('[data-menos]')!.addEventListener('click', () => definir((ativos.get(i) ?? 1) - 1));
+    });
+    box.querySelectorAll('input[name="autonomia"]').forEach((r) => r.addEventListener('change', calcular));
+    calcular();
+  }
+</script>

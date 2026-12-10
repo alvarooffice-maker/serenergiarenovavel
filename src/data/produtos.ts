@@ -139,6 +139,33 @@ export const PRODUTOS: Produto[] = [
     icone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h4"/><path d="M12 18v3"/>',
   },
   {
+    slug: 'mobilidade-eletrica',
+    titulo: 'Mobilidade Elétrica',
+    resumo: 'Scooters e bicicleta elétrica para o dia a dia: sem gasolina, recarga na tomada e manutenção simples.',
+    chamada: 'Scooters e bike elétrica para rodar a cidade sem gasolina.',
+    explicacao: [
+      'A SER Mobilidade Elétrica traz scooters e bicicleta elétrica para quem quer gastar menos no deslocamento do dia a dia. A recarga é feita numa tomada comum de casa e custa bem menos do que abastecer com gasolina.',
+      'Quem tem energia solar pode carregar com a energia gerada no próprio telhado. E quem ainda não tem pode montar o sistema já pensando na recarga.',
+    ],
+    indicado: [
+      'Trabalho, faculdade e compras pela cidade',
+      'Entregadores e quem roda o dia inteiro',
+      'Quem quer fugir do preço da gasolina',
+    ],
+    inclui: [
+      'Apresentação dos modelos e das cores disponíveis',
+      'Orientação sobre recarga e cuidados com a bateria',
+      'Projeto de energia solar para carregar em casa, se você quiser',
+    ],
+    faq: [
+      { q: 'Precisa de CNH?', a: 'Depende da classificação do veículo na Resolução 996/2023 do Contran. Bicicleta elétrica com pedal assistido, motor de até 1.000 W e até 32 km/h não exige habilitação nem placa. Para as scooters, confirmamos com você a classificação de cada modelo antes da compra.' },
+      { q: 'Quanto tempo leva para carregar?', a: 'Depende do modelo e da bateria. A B3, por exemplo, recarrega em 6 a 7 horas, e a Cappuccino em cerca de 6 horas, numa tomada comum.' },
+      { q: 'Dá para carregar com energia solar?', a: 'Sim. A scooter carrega na tomada, então quem tem energia solar usa a energia do próprio telhado. Se você ainda não tem, a SER dimensiona o sistema já contando com a recarga.' },
+    ],
+    whatsapp: 'Olá! Quero saber sobre as scooters e bikes elétricas da SER.',
+    icone: '<circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M8 17h8l2.5-6"/><path d="M14 6h3l1.5 5"/><path d="M5.5 14.5 8 11h6"/>',
+  },
+  {
     slug: 'bateria',
     titulo: 'Sistema de Bateria',
     resumo: 'Armazene energia e ganhe autonomia. Mesmo durante quedas da rede, as cargas essenciais da sua casa ou empresa continuam funcionando.',

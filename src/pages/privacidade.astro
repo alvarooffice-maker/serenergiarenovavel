@@ -1,4 +1,5 @@
 ---
+import { ADS_LIGADO } from '../data/google-ads';
 import Base from '../layouts/Base.astro';
 import Background from '../components/Background.astro';
 import Nav from '../components/Nav.astro';
@@ -13,6 +14,7 @@ const atualizado = '23 de outubro de 2026';
   <Background />
   <div class="page">
     <Nav />
+    <main class="conteudo">
     <article class="legal">
       <p class="sec-eyebrow">LGPD</p>
       <h1 class="sec-title">Política de Privacidade</h1>
@@ -30,7 +32,9 @@ const atualizado = '23 de outubro de 2026';
         <li><strong>Quando você fala com a gente pelo WhatsApp, telefone ou e-mail:</strong> os dados que você mesmo informar na conversa.</li>
         <li><strong>Conteúdos de terceiros:</strong> vídeos do Instagram incorporados ao site e as fontes do Google Fonts podem registrar informações técnicas do seu acesso (como endereço IP e navegador), de acordo com as políticas dessas empresas.</li>
       </ul>
-      <p>Este site não usa cookies próprios de rastreamento ou publicidade.</p>
+      {ADS_LIGADO
+        ? <p>Quando há anúncios no Google, o site usa a tag do Google Ads, que pode gravar cookies para medir se a visita veio de um anúncio e se você clicou para falar com a gente. Você pode limitar isso nas configurações de anúncios da sua conta Google (adssettings.google.com) ou bloqueando cookies de terceiros no navegador.</p>
+        : <p>Este site não usa cookies próprios de rastreamento ou publicidade.</p>}
 
       <h2>3. Para que usamos os dados</h2>
       <ul>
@@ -68,6 +72,7 @@ const atualizado = '23 de outubro de 2026';
         <a href={`mailto:${EMAIL}`}>{EMAIL}</a> ou pelo WhatsApp {TELEFONE}.
       </p>
     </article>
+    </main>
     <Footer />
   </div>
 </Base>

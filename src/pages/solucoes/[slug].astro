@@ -5,9 +5,14 @@ import WhatsAppFab from '../../components/WhatsAppFab.astro';
 import Nav from '../../components/Nav.astro';
 import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import BatteryCalculator from '../../components/BatteryCalculator.astro';
+import BatteryHero from '../../components/BatteryHero.astro';
+import ChargerHero from '../../components/ChargerHero.astro';
+import EbikeCatalog from '../../components/EbikeCatalog.astro';
 import Footer from '../../components/Footer.astro';
 import { PRODUTOS, type Produto } from '../../data/produtos';
 import { WHATSAPP_ICON_PATH, whatsappCom } from '../../data/site';
+import { schemaSolucao } from '../../data/schema';
 
 export function getStaticPaths() {
   return PRODUTOS.map((produto) => ({ params: { slug: produto.slug }, props: { produto } }));
@@ -15,16 +20,25 @@ export function getStaticPaths() {
 
 const { produto } = Astro.props as { produto: Produto };
 const outros = PRODUTOS.filter((p) => p.slug !== produto.slug);
+// Texto do resultado do Google: até ~160 caracteres para não ser cortado.
+const local = ' SER Energia Renovável, Belém-PA.';
+const descricaoGoogle = produto.resumo.length + local.length <= 160 ? produto.resumo + local : produto.resumo;
+const temCalculadora = produto.slug === 'bateria';
+const temCatalogo = produto.slug === 'mobilidade-eletrica';
+const temCarro = produto.slug === 'carregador-veiculo-eletrico';
 ---
 
-<Base title={`${produto.titulo} | SER Energia Renovável`} description={`${produto.chamada} ${produto.resumo}`}>
+<Base title={`${produto.titulo} | SER Energia Renovável`} description={descricaoGoogle} schema={schemaSolucao(produto, new URL(Astro.url.pathname, Astro.site).href)}>
   <Background />
   <WhatsAppFab />
 
   <div class="page">
     <Nav />
+    <main class="conteudo">
 
-    <section class="prod-hero">
+    <section class:list={["prod-hero", { "com-cena": temCalculadora || temCarro }]}>
+      {temCalculadora && <BatteryHero />}
+      {temCarro && <ChargerHero />}
       <nav class="crumbs" aria-label="Você está em">
         <a href="/">Início</a> <span>/</span> <a href="/#servicos">Soluções</a> <span>/</span> <span>{produto.titulo}</span>
       </nav>
@@ -37,12 +51,38 @@ const outros = PRODUTOS.filter((p) => p.slug !== produto.slug);
           <svg viewBox="0 0 24 24"><path d={WHATSAPP_ICON_PATH}/></svg>
           <span>Falar sobre {produto.titulo}</span>
         </a>
-        <a class="btn-secondary" href="/#simulador">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          Simular Economia
-        </a>
+        {temCalculadora ? (
+          <a class="btn-secondary" href="#calculadora-baterias">
+            <svg viewBox="0 0 24 24" set:html={produto.icone} />
+            Calcular minhas baterias
+          </a>
+        ) : temCatalogo ? (
+          <a class="btn-secondary" href="#modelos">
+            <svg viewBox="0 0 24 24" set:html={produto.icone} />
+            Ver os modelos
+          </a>
+        ) : (
+          <a class="btn-secondary" href="/#simulador">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Simular Economia
+          </a>
+        )}
       </div>
     </section>
+
+    {temCalculadora && (
+      <>
+        <div class="section-divider"></div>
+        <BatteryCalculator />
+      </>
+    )}
+
+    {temCatalogo && (
+      <>
+        <div class="section-divider"></div>
+        <EbikeCatalog />
+      </>
+    )}
 
     <div class="section-divider"></div>
 
@@ -75,6 +115,7 @@ const outros = PRODUTOS.filter((p) => p.slug !== produto.slug);
       </div>
     </section>
 
+    </main>
     <Footer />
   </div>
 </Base>
@@ -111,6 +152,10 @@ const outros = PRODUTOS.filter((p) => p.slug !== produto.slug);
     color: rgba(200,200,224,0.8);
   }
   .prod-btns { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  /* baterias e carregador: animação atrás da abertura */
+  .prod-hero.com-cena { position: relative; overflow: hidden; }
+  .prod-hero.com-cena > :not(.bh):not(.ch) { position: relative; z-index: 1; }
+  @media (max-width: 760px) { .prod-hero.com-cena { padding-bottom: 250px; } }
 
   .prod-body { padding: 90px 24px; max-width: 900px; margin: 0 auto; }
   .prod-h2 { margin-bottom: 22px; }

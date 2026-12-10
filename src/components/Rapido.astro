@@ -1,0 +1,30 @@
+---
+// Velocidade sem mexer no domínio:
+// 1) pré-carrega a próxima página quando o dedo/mouse chega no link (Chrome/Android: prerender; iPhone: busca e guarda);
+// 2) guarda o site no aparelho (public/sw.js) para a segunda visita abrir na hora.
+interface Props { excluir?: string[] }
+const { excluir = [] } = Astro.props;
+const regras = {
+  prerender: [{
+    source: 'document',
+    where: { and: [{ href_matches: '/*' }, ...excluir.map((p) => ({ not: { href_matches: `${p}*` } })), { not: { selector_matches: '[target=_blank], [download], [rel~=nofollow]' } }] },
+    eagerness: 'moderate',
+  }],
+};
+---
+<script type="speculationrules" is:inline set:html={JSON.stringify(regras)}></script>
+<script is:inline define:vars={{ excluir }}>
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  if (!(HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) {
+    const vistos = new Set();
+    const buscar = (e) => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.origin !== location.origin || a.target || a.hasAttribute('download') || a.pathname === location.pathname) return;
+      if (excluir.some((p) => a.pathname.startsWith(p)) || vistos.has(a.pathname)) return;
+      vistos.add(a.pathname);
+      fetch(a.pathname, { headers: { Accept: 'text/html' }, credentials: 'same-origin' }).catch(() => {});
+    };
+    addEventListener('touchstart', buscar, { passive: true });
+    addEventListener('mouseover', buscar, { passive: true });
+  }
+</script>
