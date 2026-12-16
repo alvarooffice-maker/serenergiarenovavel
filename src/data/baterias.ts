@@ -31,3 +31,7 @@ export const APARELHOS: { icone: string; nome: string; potencia: number; qtd: nu
   { icone: '📹', nome: 'Câmeras / CFTV', potencia: 80, qtd: 1, horas: 6 },
   { icone: '🩺', nome: 'Aparelho médico (CPAP)', potencia: 50, qtd: 1, horas: 6 },
 ];
+
+/** Endereço que grava o pedido de orçamento da calculadora como lead no SER Hub (rota pública /publico/site-lead-bateria). */
+export const LEAD_BATERIA_ENDPOINT =
+  import.meta.env.PUBLIC_LEAD_BATERIA_ENDPOINT ?? 'https://api.serenergiarenovavel.com.br/publico/site-lead-bateria';

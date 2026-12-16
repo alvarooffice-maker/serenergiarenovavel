@@ -1,10 +1,11 @@
 ---
 // Calculadora de baterias para o cliente: marca o que quer manter ligado quando a energia cair e vê quantas baterias precisa.
-// A conta é a mesma do SER Hub (src/data/baterias.ts). O resultado vira uma mensagem pronta no WhatsApp.
-import { APARELHOS, AUTONOMIAS, AUTONOMIA_PADRAO, KWH_POR_BATERIA, FATOR_SEGURANCA, DESCARGA_UTIL } from '../data/baterias';
+// A conta é a mesma do SER Hub (src/data/baterias.ts). Para o orçamento, a pessoa deixa nome e WhatsApp e vira lead no Hub
+// (16/12: antes só abria o WhatsApp, e quem não mandava a mensagem não deixava contato). Se o Hub não responder, cai no WhatsApp.
+import { APARELHOS, AUTONOMIAS, AUTONOMIA_PADRAO, KWH_POR_BATERIA, FATOR_SEGURANCA, DESCARGA_UTIL, LEAD_BATERIA_ENDPOINT } from '../data/baterias';
 import { WHATSAPP_URL, WHATSAPP_ICON_PATH } from '../data/site';
 
-const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BATERIA, fator: FATOR_SEGURANCA, descarga: DESCARGA_UTIL, whatsapp: WHATSAPP_URL });
+const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BATERIA, fator: FATOR_SEGURANCA, descarga: DESCARGA_UTIL, whatsapp: WHATSAPP_URL, endpoint: LEAD_BATERIA_ENDPOINT });
 ---
 
 <section id="calculadora-baterias">
@@ -58,10 +59,27 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
         <p class="bat-de">de {KWH_POR_BATERIA} kWh · <span data-out="capacidade"></span> kWh no total</p>
         <p class="bat-resumo">Por <b data-out="horas"></b> sem energia, ficam ligados: <span data-out="lista"></span>.</p>
         <p class="bat-energia">Energia necessária: <b data-out="energia"></b></p>
-        <a class="btn-primary bat-cta" data-whatsapp href={WHATSAPP_URL} target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24"><path d={WHATSAPP_ICON_PATH}/></svg>
-          <span>Quero orçamento dessas baterias</span>
-        </a>
+        <form class="bat-lead" data-lead novalidate>
+          <p class="bat-lead-titulo">Receba o orçamento dessas baterias no seu WhatsApp</p>
+          <label class="bat-campo"><span>Nome</span><input name="nome" type="text" autocomplete="name" required maxlength="120" /></label>
+          <label class="bat-campo"><span>WhatsApp</span><input name="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(91) 90000-0000" required maxlength="20" /></label>
+          <label class="bat-campo"><span>Bairro e cidade</span><input name="local" type="text" placeholder="Marco, Belém" required maxlength="120" /></label>
+          <label class="bat-hp" aria-hidden="true">Empresa <input name="empresa" type="text" tabindex="-1" autocomplete="off" /></label>
+          <label class="bat-lgpd">
+            <input name="lgpd" type="checkbox" required />
+            <span>Autorizo a SER Energia Renovável a usar estes dados para entrar em contato sobre o meu orçamento, conforme a <a href="/privacidade/" target="_blank">Política de Privacidade</a>.</span>
+          </label>
+          <p class="bat-erro" data-erro hidden></p>
+          <button class="btn-primary bat-cta" type="submit"><span>Quero meu orçamento</span></button>
+        </form>
+        <div class="bat-ok" data-ok hidden>
+          <p class="bat-ok-titulo">Pedido recebido!</p>
+          <p data-ok-texto></p>
+          <a class="bat-ok-zap" data-whatsapp href={WHATSAPP_URL} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d={WHATSAPP_ICON_PATH}/></svg>
+            <span>Prefere falar agora? Chamar no WhatsApp</span>
+          </a>
+        </div>
       </div>
       <p class="bat-nota">Estimativa com 20% de perdas e 80% de descarga útil. O dimensionamento final, com o inversor, é feito pela nossa equipe técnica.</p>
     </aside>
@@ -172,7 +190,35 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
   .bat-de { font-family: 'Rajdhani', sans-serif; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; color: rgba(255,216,102,.85); }
   .bat-resumo { font-size: .92rem; line-height: 1.6; color: rgba(220,215,240,.85); }
   .bat-energia { font-size: .85rem; color: rgba(200,200,224,.65); }
-  .bat-cta { justify-content: center; padding: 15px 18px; font-size: .9rem; letter-spacing: .1em; }
+  .bat-cta { justify-content: center; padding: 15px 18px; font-size: .9rem; letter-spacing: .1em; width: 100%; }
+  .bat-lead { display: grid; gap: 12px; margin-top: 6px; padding-top: 18px; border-top: 1px solid rgba(255,200,61,.2); text-align: left; }
+  .bat-lead[hidden] { display: none; }
+  .bat-lead-titulo { font-size: .95rem; line-height: 1.5; color: var(--silver-bright); text-align: center; }
+  .bat-campo { display: grid; gap: 6px; }
+  .bat-campo span {
+    font-family: 'Rajdhani', sans-serif; font-size: .78rem; font-weight: 700;
+    letter-spacing: .16em; text-transform: uppercase; color: rgba(192,132,252,.85);
+  }
+  .bat-campo input {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px;
+    background: rgba(10,5,20,.6); color: var(--silver-bright); font-family: 'Exo 2', sans-serif; font-size: 1rem;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .bat-campo input:focus { border-color: var(--purple-glow); box-shadow: 0 0 0 3px rgba(155,89,208,.25); }
+  .bat-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .bat-lgpd { display: flex; gap: 10px; align-items: flex-start; font-size: .78rem; line-height: 1.5; color: rgba(200,200,224,.75); }
+  .bat-lgpd input { margin-top: 2px; width: 17px; height: 17px; accent-color: #7c3aed; flex-shrink: 0; }
+  .bat-lgpd a { color: var(--purple-glow); }
+  .bat-erro { color: #fca5a5; font-size: .85rem; }
+  .bat-erro[hidden] { display: none; }
+  .bat-ok { display: grid; gap: 10px; margin-top: 6px; padding-top: 18px; border-top: 1px solid rgba(255,200,61,.2); font-size: .92rem; line-height: 1.55; color: rgba(220,215,240,.9); }
+  .bat-ok[hidden] { display: none; }
+  .bat-ok-titulo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: .03em; color: #FFD866; }
+  .bat-ok-zap {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 40px;
+    border: 1px solid rgba(37,211,102,.55); color: #fff; text-decoration: none; font-size: .85rem;
+  }
+  .bat-ok-zap svg { width: 18px; height: 18px; fill: #25D366; flex-shrink: 0; }
   .bat-nota { font-size: .75rem; line-height: 1.5; color: rgba(200,200,224,.45); }
 
   .bat-barra {
@@ -197,7 +243,7 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
 
 <script>
   type Aparelho = { icone: string; nome: string; potencia: number; qtd: number; horas: number };
-  type Config = { aparelhos: Aparelho[]; kwhPorBateria: number; fator: number; descarga: number; whatsapp: string };
+  type Config = { aparelhos: Aparelho[]; kwhPorBateria: number; fator: number; descarga: number; whatsapp: string; endpoint: string };
 
   const box = document.querySelector<HTMLElement>('#calculadora-baterias .bat-box');
   if (box) {
@@ -208,6 +254,8 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
     const escrever = (nome: string, texto: string) => outs(nome).forEach((el) => (el.textContent = texto));
     const fmt = (n: number, casas = 1) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
     let ultimoTotal = -1;
+    const carregadoEm = Date.now();
+    let atual = { horas: 0, baterias: 0, energia: 0, nomes: [] as string[], texto: '' };
 
     function calcular() {
       const horas = Number(box!.querySelector<HTMLInputElement>('input[name="autonomia"]:checked')?.value || 6);
@@ -241,6 +289,7 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
       const texto = `Olá! Fiz a calculadora de baterias no site. Quero manter ligado por ${horas} horas sem energia: ${nomes.join(', ')}. `
         + `Deu ${baterias} ${baterias === 1 ? 'bateria' : 'baterias'} de ${cfg.kwhPorBateria} kWh (${fmt(energia)} kWh). Pode me passar um orçamento?`;
       secao.querySelector<HTMLAnchorElement>('[data-whatsapp]')!.href = `${cfg.whatsapp}?text=${encodeURIComponent(texto)}`;
+      atual = { horas, baterias, energia, nomes, texto };
       atualizarBarra();
     }
 
@@ -272,6 +321,63 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
       qtdBox.querySelector('[data-menos]')!.addEventListener('click', () => definir((ativos.get(i) ?? 1) - 1));
     });
     box.querySelectorAll('input[name="autonomia"]').forEach((r) => r.addEventListener('change', calcular));
+
+    // Pedido de orçamento: grava o lead no SER Hub; se não der, oferece o WhatsApp com a conta já escrita.
+    const form = secao.querySelector<HTMLFormElement>('[data-lead]')!;
+    const erroEl = form.querySelector<HTMLElement>('[data-erro]')!;
+    const ok = secao.querySelector<HTMLElement>('[data-ok]')!;
+    const mostrarErro = (msg: string) => { erroEl.textContent = msg; erroEl.hidden = !msg; };
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = form.elements;
+      const val = (n: string) => (f.namedItem(n) as HTMLInputElement).value.trim();
+      const telefone = val('telefone').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      if (val('nome').length < 2) return mostrarErro('Informe seu nome.');
+      if (!/^\d{10,11}$/.test(telefone)) return mostrarErro('Informe um WhatsApp com DDD.');
+      if (val('local').length < 2) return mostrarErro('Informe o bairro e a cidade.');
+      if (!(f.namedItem('lgpd') as HTMLInputElement).checked) return mostrarErro('Para continuar, aceite o uso dos dados.');
+      if (!atual.baterias) return mostrarErro('Marque ao menos um aparelho.');
+      mostrarErro('');
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      btn.disabled = true;
+      let falhou = false;
+      try {
+        const resp = await fetch(cfg.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(8000),
+          body: JSON.stringify({
+            nome: val('nome'), telefone, local: val('local'), lgpd: true,
+            empresa: val('empresa'), tempo_ms: Date.now() - carregadoEm,
+            horas: atual.horas, baterias: atual.baterias, energia_kwh: Math.round(atual.energia * 10) / 10, aparelhos: atual.nomes,
+          }),
+        });
+        falhou = !resp.ok;
+        if (resp.ok) (window as any).registrarConversao?.('simulador'); // Google Ads (só se estiver ligado)
+      } catch {
+        falhou = true;
+      } finally {
+        btn.disabled = false;
+      }
+      const primeiro = val('nome').split(' ')[0];
+      const zap = secao.querySelector<HTMLAnchorElement>('[data-whatsapp]')!;
+      zap.href = `${cfg.whatsapp}?text=${encodeURIComponent(atual.texto.replace('Olá! ', `Olá! Sou ${val('nome')} (${val('local')}). `))}`;
+      const rotuloZap = zap.querySelector('span')!;
+      if (falhou) {
+        // não some com o formulário: a pessoa ainda pode chamar no WhatsApp com a conta pronta
+        ok.hidden = false;
+        ok.querySelector('.bat-ok-titulo')!.textContent = 'Quase lá';
+        ok.querySelector('[data-ok-texto]')!.textContent = 'Não conseguimos registrar seu pedido agora. Chame a gente no WhatsApp: a sua conta de baterias já vai escrita na mensagem.';
+        rotuloZap.textContent = 'Chamar no WhatsApp';
+        form.hidden = true;
+        return;
+      }
+      ok.querySelector('.bat-ok-titulo')!.textContent = 'Pedido recebido!';
+      rotuloZap.textContent = 'Prefere falar agora? Chamar no WhatsApp';
+      ok.querySelector('[data-ok-texto]')!.textContent = `Obrigado, ${primeiro}! Nossa equipe vai te chamar no WhatsApp com o orçamento de ${atual.baterias} ${atual.baterias === 1 ? 'bateria' : 'baterias'}.`;
+      form.hidden = true;
+      ok.hidden = false;
+    });
     calcular();
   }
 </script>
