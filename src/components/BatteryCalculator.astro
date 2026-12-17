@@ -5,15 +5,19 @@
 import { APARELHOS, AUTONOMIAS, AUTONOMIA_PADRAO, KWH_POR_BATERIA, FATOR_SEGURANCA, DESCARGA_UTIL, LEAD_BATERIA_ENDPOINT } from '../data/baterias';
 import { WHATSAPP_URL, WHATSAPP_ICON_PATH } from '../data/site';
 
+// embutida: dentro do simulador da página inicial (17/12), sem o título próprio nem o espaço da seção.
+const { embutida = false } = Astro.props as { embutida?: boolean };
 const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BATERIA, fator: FATOR_SEGURANCA, descarga: DESCARGA_UTIL, whatsapp: WHATSAPP_URL, endpoint: LEAD_BATERIA_ENDPOINT });
 ---
 
-<section id="calculadora-baterias">
-  <div class="sec-header reveal">
-    <p class="sec-eyebrow">Calculadora</p>
-    <h2 class="sec-title">Quantas baterias<br>você precisa?</h2>
-    <p class="sec-sub">Marque o que precisa continuar ligado quando a energia cair e veja a estimativa na hora.</p>
-  </div>
+<section id="calculadora-baterias" class:list={{ embutida }}>
+  {!embutida && (
+    <div class="sec-header reveal">
+      <p class="sec-eyebrow">Calculadora</p>
+      <h2 class="sec-title">Quantas baterias<br>você precisa?</h2>
+      <p class="sec-sub">Marque o que precisa continuar ligado quando a energia cair e veja a estimativa na hora.</p>
+    </div>
+  )}
 
   <div class="bat-box reveal" data-config={config}>
     <div class="bat-escolhas">
@@ -93,6 +97,7 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
 
 <style>
   #calculadora-baterias { padding: 90px 24px; }
+  #calculadora-baterias.embutida { padding: 0; scroll-margin-top: 100px; }
   .bat-box {
     max-width: 1080px; margin: 0 auto;
     display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px;

@@ -1,6 +1,7 @@
 ---
 import { SIMULADOR, TIPOS_IMOVEL, LEAD_ENDPOINT } from '../data/simulador';
 import { WHATSAPP_URL, WHATSAPP_ICON_PATH } from '../data/site';
+import BatteryCalculator from './BatteryCalculator.astro';
 
 const config = JSON.stringify({ ...SIMULADOR, endpoint: LEAD_ENDPOINT, whatsapp: WHATSAPP_URL });
 ---
@@ -9,10 +10,33 @@ const config = JSON.stringify({ ...SIMULADOR, endpoint: LEAD_ENDPOINT, whatsapp:
   <div class="sec-header reveal">
     <p class="sec-eyebrow">Simulador</p>
     <h2 class="sec-title">Quanto você pode<br>economizar?</h2>
-    <p class="sec-sub">Informe o valor médio da sua conta de luz e veja uma estimativa em segundos.</p>
+    <p class="sec-sub">Escolha o tipo de sistema e veja uma estimativa em segundos.</p>
   </div>
 
-  <div class="sim-box reveal" data-config={config}>
+  <!-- 17/12: o cliente escolhe logo na entrada; /#simulador-solar e /#simulador-bateria já abrem um dos dois (links dos vídeos) -->
+  <span id="simulador-solar" class="sim-ancora"></span><span id="simulador-bateria" class="sim-ancora"></span>
+  <div class="sim-escolha reveal" role="group" aria-label="Tipo de sistema">
+    <button class="sim-opcao" type="button" data-opcao="solar" aria-pressed="false">
+      <span class="sim-opcao-icone" aria-hidden="true">☀️</span>
+      <span class="sim-opcao-nome">Sem bateria</span>
+      <span class="sim-opcao-sub">Solar ligado à rede</span>
+      <span class="sim-opcao-ir">Simular economia →</span>
+    </button>
+    <button class="sim-opcao sim-opcao--bat" type="button" data-opcao="bateria" aria-pressed="false">
+      <span class="sim-opcao-icone" aria-hidden="true">🔋</span>
+      <span class="sim-opcao-nome">Com bateria</span>
+      <span class="sim-opcao-sub">Energia guardada para quando faltar luz</span>
+      <span class="sim-opcao-ir">Calcular baterias →</span>
+    </button>
+    <p class="sim-opcao-txt"><b>Sem bateria:</b> o sistema fica ligado à rede da concessionária, gera energia de dia e reduz a sua conta de luz. Se a energia da rua cair, ele desliga junto, por segurança.</p>
+    <p class="sim-opcao-txt"><b>Com bateria:</b> além de gerar energia, guarda uma parte nas baterias. Quando a energia da rua cair, a casa continua com o que você escolher ligado: geladeira, luz, internet.</p>
+  </div>
+
+  <div class="sim-painel-bat" data-painel="bateria" hidden>
+    <BatteryCalculator embutida />
+  </div>
+
+  <div class="sim-box reveal" data-painel="solar" data-config={config} hidden>
     <form class="sim-step sim-entrada" novalidate>
       <label class="sim-field">
         <span class="sim-label">Valor médio da conta de luz</span>
@@ -125,6 +149,42 @@ const config = JSON.stringify({ ...SIMULADOR, endpoint: LEAD_ENDPOINT, whatsapp:
 
 <style>
   #simulador { padding: 90px 24px; }
+  .sim-ancora { display: block; position: relative; top: -100px; }
+  .sim-escolha {
+    max-width: 820px; margin: 0 auto 36px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px;
+  }
+  .sim-opcao {
+    display: grid; justify-items: center; gap: 6px; padding: 30px 20px 24px; cursor: pointer;
+    border: 1px solid rgba(155,89,208,0.4); border-radius: 16px; color: var(--silver-bright); font: inherit; text-align: center;
+    background: radial-gradient(ellipse 80% 70% at 50% 0%, rgba(124,58,237,0.22) 0%, transparent 75%), rgba(19,8,37,0.85);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .sim-opcao:hover { transform: translateY(-4px); border-color: var(--purple-glow); box-shadow: 0 14px 40px rgba(124,58,237,.25); }
+  .sim-opcao:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(192,132,252,.55); }
+  .sim-opcao-icone { font-size: 3rem; line-height: 1; transition: transform .3s; }
+  .sim-opcao:hover .sim-opcao-icone { transform: scale(1.12) rotate(-6deg); }
+  .sim-opcao-nome { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: .03em; line-height: 1; margin-top: 6px; }
+  .sim-opcao-sub { font-size: .9rem; color: rgba(220,210,240,.8); }
+  .sim-opcao-ir {
+    margin-top: 10px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: .82rem;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--purple-glow);
+  }
+  .sim-opcao--bat .sim-opcao-ir { color: #FFD866; }
+  .sim-opcao--bat:hover { border-color: #FFC83D; box-shadow: 0 14px 40px rgba(255,200,61,.18); }
+  .sim-opcao[aria-pressed="true"] { border-color: var(--purple-glow); background: linear-gradient(160deg, rgba(124,58,237,.35), rgba(19,8,37,.9)); }
+  .sim-opcao--bat[aria-pressed="true"] { border-color: #FFC83D; background: linear-gradient(160deg, rgba(255,200,61,.16), rgba(19,8,37,.9)); }
+  .sim-opcao-txt { font-size: .8rem; line-height: 1.55; font-weight: 300; color: rgba(200,200,224,.7); text-align: center; padding: 0 6px; }
+  .sim-opcao-txt b { font-weight: 600; color: rgba(230,224,245,.9); }
+  .sim-painel-bat[hidden], .sim-box[hidden] { display: none; }
+  @media (max-width: 640px) {
+    .sim-escolha { gap: 12px; }
+    .sim-opcao { padding: 22px 10px 18px; }
+    .sim-opcao-icone { font-size: 2.4rem; }
+    .sim-opcao-nome { font-size: 1.7rem; }
+    .sim-opcao-sub { font-size: .8rem; }
+    .sim-opcao-ir { font-size: .72rem; letter-spacing: .1em; }
+  }
   .sim-box {
     max-width: 820px; margin: 0 auto;
     padding: 44px 40px;
@@ -284,6 +344,25 @@ const config = JSON.stringify({ ...SIMULADOR, endpoint: LEAD_ENDPOINT, whatsapp:
 
   const box = document.querySelector<HTMLElement>('.sim-box');
   if (box) iniciar(box);
+
+  // Escolha com/sem bateria: mostra um painel de cada vez, sem sair da página.
+  const opcoes = document.querySelectorAll<HTMLButtonElement>('#simulador [data-opcao]');
+  function escolher(qual: string, rolar = true) {
+    opcoes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.opcao === qual)));
+    let alvo: HTMLElement | null = null;
+    document.querySelectorAll<HTMLElement>('#simulador [data-painel]').forEach(p => {
+      p.hidden = p.dataset.painel !== qual;
+      if (!p.hidden) { alvo = p; [p, ...p.querySelectorAll('.reveal')].forEach(r => r.classList.contains('reveal') && r.classList.add('visible')); }
+    });
+    if (alvo && rolar) (alvo as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  opcoes.forEach(b => b.addEventListener('click', () => escolher(b.dataset.opcao!)));
+  const pelaUrl = () => {
+    if (location.hash === '#simulador-bateria') escolher('bateria');
+    else if (location.hash === '#simulador-solar') escolher('solar');
+  };
+  pelaUrl();
+  window.addEventListener('hashchange', pelaUrl);
 
   function iniciar(box: HTMLElement) {
     const cfg: Config = JSON.parse(box.dataset.config!);
