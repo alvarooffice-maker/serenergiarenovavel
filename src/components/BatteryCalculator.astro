@@ -268,7 +268,7 @@ const config = JSON.stringify({ aparelhos: APARELHOS, kwhPorBateria: KWH_POR_BAT
       const nomes: string[] = [];
       ativos.forEach((qtd, i) => {
         const a = cfg.aparelhos[i];
-        consumoWh += qtd * a.potencia * Math.min(a.horas, horas);
+        consumoWh += qtd * a.potencia * horas; // 17/12: o tempo escolhido vale para todos os aparelhos (antes só limitava; 6h não mudava o ar de 4h)
         nomes.push(`${qtd > 1 ? qtd + '× ' : ''}${a.nome}`);
       });
       const energia = (consumoWh * cfg.fator) / cfg.descarga / 1000;

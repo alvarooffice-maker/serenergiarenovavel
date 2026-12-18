@@ -15,7 +15,7 @@ export const AUTONOMIAS: { horas: number; rotulo: string }[] = [
 ];
 export const AUTONOMIA_PADRAO = 6;
 
-// horas = quanto tempo o aparelho costuma ficar ligado nesse período (limitado à autonomia escolhida).
+// horas: não entra mais na conta (17/12/2026). Cada aparelho marcado fica ligado pelo tempo escolhido em "Quanto tempo sem energia?", igual ao SER Hub.
 export const APARELHOS: { icone: string; nome: string; potencia: number; qtd: number; horas: number }[] = [
   { icone: '❄️', nome: 'Geladeira comum', potencia: 150, qtd: 1, horas: 6 },
   { icone: '🧊', nome: 'Geladeira duplex / frost-free', potencia: 200, qtd: 1, horas: 6 },
