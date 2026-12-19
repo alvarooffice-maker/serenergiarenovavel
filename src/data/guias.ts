@@ -41,6 +41,7 @@ const ATUALIZADO = '2026-11-08';
 const PRODIST_3 = { nome: 'ANEEL, PRODIST Módulo 3 (REN 956/2021)', url: 'https://www2.aneel.gov.br/cedoc/aren2021956_prodist_modulo_3_v8.pdf' };
 const NOVAS = '2026-12-19';
 const TARIFA_BRANCA = { nome: 'ANEEL, perguntas frequentes sobre a Tarifa Branca', url: 'https://www.gov.br/aneel/pt-br/assuntos/tarifas/tarifa-branca/perguntas-frequentes-sobre-tarifa-branca' };
+const HORA_CERTA_GD = { nome: 'ANEEL, Tarifa Hora Certa para quem tem geração própria', url: 'https://www.gov.br/aneel/pt-br/assuntos/noticias/2026/como-fica-a-tarifa-hora-certa-para-quem-tem-geracao-propria' };
 const HORA_CERTA = { nome: 'ANEEL, o que muda com a Tarifa Hora Certa', url: 'https://www.gov.br/aneel/pt-br/assuntos/noticias/2026/entenda-o-que-muda-na-sua-conta-de-energia-com-a-aprovacao-da-tarifa-hora-certa' };
 
 // Tarifa residencial (B1) da Equatorial Pará, REH ANEEL 3.608/2026: TUSD R$ 754,30/MWh + TE R$ 288,92/MWh, sem impostos.
@@ -389,6 +390,92 @@ const PERGUNTAS: Guia[] = [
     ],
     whatsapp: 'Olá! Moro em apartamento e quero saber como economizar com energia solar ou bateria.',
     fontes: [LEI_14300, TARIFA_BRANCA, HORA_CERTA],
+    atualizado: NOVAS,
+  },
+
+  {
+    slug: 'energia-solar-funciona-em-dia-nublado-e-chuva',
+    tipo: 'pergunta',
+    rotulo: 'Chuva e dia nublado',
+    titulo: 'Energia solar funciona em dia nublado e de chuva?',
+    tituloSeo: 'Energia solar funciona em dia nublado e de chuva? | SER',
+    descricao: 'Funciona, gerando menos. Veja por que a chuva de Belém não tira a economia do ano e como os créditos da Lei 14.300 cobrem os meses de inverno.',
+    chamada: 'Aqui no Norte chove quase todo dia no inverno. Entenda o que acontece com as placas e por que a conta continua baixa.',
+    resposta: 'Funciona, sim. As placas geram com a luz do dia, não com o calor, e continuam gerando com céu nublado, só que menos. Por isso o sistema é dimensionado pela média do ano inteiro, e o que sobra nos meses de sol vira crédito na Equatorial, válido por 60 meses pela Lei 14.300, para abater a conta nos meses de mais chuva.',
+    secoes: [
+      {
+        titulo: 'O que acontece em dia nublado',
+        paragrafos: [
+          'A placa transforma luz em energia. Com nuvens, chega menos luz e a geração cai; numa chuva forte e escura, cai bastante. Mas ela não para de vez enquanto houver luz do dia, e em Belém a chuva costuma vir em pancadas, com sol antes e depois.',
+          'Calor não é o que faz a placa gerar. Pelo contrário: placa muito quente rende um pouco menos, e a chuva ainda ajuda a lavar a poeira.',
+        ],
+      },
+      {
+        titulo: 'Por que a conta continua baixa no inverno',
+        paragrafos: [
+          'O projeto não é feito pelo melhor mês, e sim pela média de geração do ano em Belém. Nos meses de sol forte o sistema gera mais do que a casa usa; esse excedente vai para a rede e vira crédito de energia.',
+          'Pela Lei 14.300, os créditos são usados nos meses seguintes, começando pelos mais antigos, e valem por 60 meses. Na prática, o sol do segundo semestre paga parte da conta do inverno amazônico.',
+        ],
+      },
+      {
+        titulo: 'E se faltar energia durante a chuva?',
+        paragrafos: [
+          'Aí a questão não é a chuva, e sim a rede: o sistema comum desliga quando a energia da rua cai. Para continuar com luz, é preciso bateria.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Vale a pena energia solar numa cidade que chove tanto?', a: 'Vale. O cálculo já considera a chuva, porque usa a geração média do ano em Belém. A economia é medida no ano, não num dia de chuva.' },
+      { q: 'A chuva estraga as placas?', a: 'Não. As placas são feitas para ficar ao tempo, e a chuva até ajuda a limpar. O que pede atenção é a fixação no telhado e a vedação, que a SER faz no padrão do fabricante.' },
+      { q: 'E à noite?', a: 'À noite não há geração. A casa usa a energia da rede, abatida pelos créditos, ou a da bateria, se o sistema tiver uma.' },
+    ],
+    whatsapp: 'Olá! Quero saber quanto um sistema solar gera aqui em Belém, mesmo com a chuva.',
+    fontes: [LEI_14300],
+    atualizado: NOVAS,
+  },
+  {
+    slug: 'quem-ja-tem-energia-solar-precisa-de-bateria',
+    tipo: 'pergunta',
+    rotulo: 'Já tenho solar: e a bateria?',
+    titulo: 'Quem já tem energia solar precisa colocar bateria?',
+    tituloSeo: 'Já tenho energia solar: preciso de bateria? | SER',
+    descricao: 'Não é obrigatório, mas pode compensar: quedas de energia, Fio B e a Tarifa Hora Certa da ANEEL, que deve encarecer o começo da noite. Veja quando vale.',
+    chamada: 'O seu sistema solar funciona sem bateria. Mas três mudanças estão fazendo muita gente que já tem placa pensar em colocar uma.',
+    resposta: 'Não é obrigatório: o sistema ligado à rede funciona sem bateria. Mas a bateria passa a compensar para quem sofre com quedas de energia, para quem usa muita energia no começo da noite e para quem vai entrar na Tarifa Hora Certa, aprovada pela ANEEL em dezembro de 2026. Na simulação da própria ANEEL, a maioria de quem tem geração própria e entrar na nova tarifa pagaria mais; a bateria ajuda a evitar isso.',
+    secoes: [
+      {
+        titulo: '1. Quedas de energia',
+        paragrafos: [
+          'Sem bateria, o seu sistema desliga junto com a rua, mesmo com sol. Com bateria e inversor híbrido, a geladeira, as luzes, a internet e o que mais você escolher continuam ligados.',
+        ],
+      },
+      {
+        titulo: '2. Fio B',
+        paragrafos: [
+          'Pela Lei 14.300, quem pediu a ligação depois de 6 de janeiro de 2023 paga uma parte crescente do Fio B sobre a energia que vai para a rede e volta como crédito. A energia guardada na bateria e usada em casa não passa pela rede, então não entra nessa cobrança.',
+        ],
+      },
+      {
+        titulo: '3. Tarifa Hora Certa',
+        paragrafos: [
+          'A ANEEL aprovou em dezembro de 2026 a Tarifa Hora Certa, com energia mais cara em três horas seguidas no começo da noite. Ela entra por etapas a partir de abril de 2028, pelo consumo médio; para quem pedir a geração própria depois da nova regra, a ANEEL prevê a entrada automática, independentemente do consumo. A compensação dos créditos passa a ser feita por horário.',
+          'Na simulação da ANEEL para 2028, entre cerca de 730 mil unidades com geração própria que entrariam pela regra do consumo, aproximadamente 66% teriam aumento na conta, em média de R$ 118 por mês. O motivo é simples: as placas geram de dia, e a casa gasta no começo da noite, que vai ser o horário caro. A bateria guarda a energia do dia para esse horário.',
+        ],
+      },
+      {
+        titulo: 'Quando ainda não compensa',
+        paragrafos: [
+          'Se a energia quase nunca cai na sua rua, se o seu consumo no começo da noite é pequeno e se você não vai entrar na Hora Certa tão cedo, o sistema sem bateria continua dando o melhor retorno. A SER faz essa conta com a sua fatura antes de indicar.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Dá para colocar bateria no sistema que eu já tenho?', a: 'Na maioria dos casos, sim. Muitas vezes é preciso trocar ou acrescentar o inversor, que passa a ser híbrido. As placas continuam as mesmas.' },
+      { q: 'Instalei antes de 2023. Preciso me preocupar?', a: 'Quem pediu a ligação até 6 de janeiro de 2023 continua com a regra antiga do Fio B até 2045, e a ANEEL diz que esses direitos da Lei 14.300 são preservados na Hora Certa. Para você, a bateria pesa mais pelas quedas de energia e pelo consumo do começo da noite.' },
+      { q: 'Quantas baterias eu preciso?', a: 'Depende do que precisa ficar ligado e por quanto tempo. A calculadora de baterias do simulador da SER dá a estimativa na hora.' },
+    ],
+    whatsapp: 'Olá! Já tenho energia solar e quero saber se vale colocar bateria.',
+    fontes: [LEI_14300, HORA_CERTA, HORA_CERTA_GD],
     atualizado: NOVAS,
   },
 ];
