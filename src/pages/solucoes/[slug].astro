@@ -13,6 +13,17 @@ import Footer from '../../components/Footer.astro';
 import { PRODUTOS, type Produto } from '../../data/produtos';
 import { WHATSAPP_ICON_PATH, whatsappCom } from '../../data/site';
 import { schemaSolucao } from '../../data/schema';
+import { GUIAS } from '../../data/guias';
+
+// Perguntas ligadas a cada solução (links internos para as páginas-pergunta de /energia-solar/).
+const DUVIDAS: Record<string, string[]> = {
+  residencial: ['quanto-custa-energia-solar-em-belem', 'vale-a-pena-energia-solar-em-belem', 'taxacao-energia-solar-2026', 'energia-solar-funciona-em-dia-nublado-e-chuva', 'energia-solar-em-apartamento', 'homologacao-equatorial-para'],
+  comercial: ['vale-a-pena-energia-solar-em-belem', 'taxacao-energia-solar-2026', 'tarifa-hora-certa-energia-solar', 'homologacao-equatorial-para'],
+  rural: ['quanto-custa-energia-solar-em-belem', 'energia-solar-funciona-em-dia-nublado-e-chuva', 'homologacao-equatorial-para'],
+  bateria: ['energia-solar-funciona-quando-falta-energia', 'energia-solar-com-bateria-como-funciona', 'quem-ja-tem-energia-solar-precisa-de-bateria', 'tarifa-hora-certa-energia-solar'],
+  'assinatura-solar': ['energia-solar-em-apartamento', 'tarifa-hora-certa-energia-solar'],
+  'carregador-veiculo-eletrico': ['tarifa-hora-certa-energia-solar'],
+};
 
 export function getStaticPaths() {
   return PRODUTOS.map((produto) => ({ params: { slug: produto.slug }, props: { produto } }));
@@ -20,6 +31,7 @@ export function getStaticPaths() {
 
 const { produto } = Astro.props as { produto: Produto };
 const outros = PRODUTOS.filter((p) => p.slug !== produto.slug);
+const duvidas = (DUVIDAS[produto.slug] ?? []).map((slug) => GUIAS.find((g) => g.slug === slug)).filter((g) => g !== undefined);
 // Texto do resultado do Google: até ~160 caracteres para não ser cortado.
 const local = ' SER Energia Renovável, Belém-PA.';
 const descricaoGoogle = produto.resumo.length + local.length <= 160 ? produto.resumo + local : produto.resumo;
@@ -113,6 +125,10 @@ const temCarro = produto.slug === 'carregador-veiculo-eletrico';
       <div class="prod-outros-list">
         {outros.map((p) => <a href={`/solucoes/${p.slug}/`}>{p.titulo}</a>)}
       </div>
+      {duvidas.length > 0 && (<>
+        <p class="sec-eyebrow outros-mais">Dúvidas comuns</p>
+        <div class="prod-outros-list">{duvidas.map((g) => <a href={`/energia-solar/${g.slug}/`}>{g.rotulo}</a>)}</div>
+      </>)}
     </section>
 
     </main>
@@ -188,6 +204,7 @@ const temCarro = produto.slug === 'carregador-veiculo-eletrico';
 
   .prod-outros { padding: 0 24px 80px; text-align: center; }
   .prod-outros-list { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .outros-mais { margin-top: 30px; }
   .prod-outros-list a {
     padding: 9px 18px; border-radius: 40px;
     border: 1px solid rgba(155,89,208,0.4); background: rgba(107,47,160,0.15);

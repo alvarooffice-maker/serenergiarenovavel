@@ -246,6 +246,78 @@ const PERGUNTAS: Guia[] = [
 
   // 19/12/2026: perguntas com procura no autocompletar do Google e do YouTube (falta de energia, bateria, apartamento).
   {
+    slug: 'tarifa-hora-certa-energia-solar',
+    tipo: 'pergunta',
+    rotulo: 'Tarifa Hora Certa',
+    titulo: 'Tarifa Hora Certa: o que muda para quem tem energia solar?',
+    tituloSeo: 'Tarifa Hora Certa e energia solar: o que muda | SER',
+    descricao: 'A ANEEL aprovou a Tarifa Hora Certa: energia mais cara no começo da noite. Veja quando começa, quem entra e o que muda para quem tem energia solar.',
+    chamada: 'A ANEEL aprovou em dezembro de 2026 uma nova forma de cobrar a energia, com preço por horário. Veja o que muda na sua conta e na de quem tem placa solar.',
+    resposta: 'A Tarifa Hora Certa, aprovada pela ANEEL em dezembro de 2026, cobra a energia mais cara em três horas seguidas no começo da noite e mais barata no resto do dia e nos fins de semana. A cobrança começa em abril de 2028, por etapas, pelo consumo médio. Para quem tem energia solar, a compensação dos créditos passa a ser feita por horário, e na simulação da ANEEL a maioria das unidades com geração própria que entrarem pagaria mais. A bateria ajuda a evitar isso.',
+    secoes: [
+      {
+        titulo: 'Como funciona',
+        paragrafos: [
+          'A Hora Certa moderniza a Tarifa Branca. Nos dias úteis, o dia é dividido em três faixas de preço. Os horários e os valores exatos variam de acordo com a distribuidora.',
+        ],
+        tabela: {
+          colunas: ['Faixa', 'Quando', 'Preço'],
+          linhas: [
+            ['Ponta', 'Três horas seguidas, geralmente no começo da noite', 'O mais caro'],
+            ['Intermediário', 'Normalmente uma hora antes e uma hora depois da ponta', 'Intermediário'],
+            ['Fora de ponta', 'As demais horas do dia e da noite', 'O mais barato'],
+            ['Sábado, domingo e feriado nacional', 'O dia inteiro', 'O mais barato'],
+          ],
+        },
+      },
+      {
+        titulo: 'Quando começa e quem entra',
+        paragrafos: [
+          'A cobrança começa em abril de 2028 e entra por etapas, pela média de consumo dos últimos 12 meses:',
+        ],
+        lista: [
+          'Abril de 2028: quem gasta 1.800 kWh por mês ou mais.',
+          'Abril de 2029: quem gasta 1.000 kWh por mês ou mais.',
+          'Abril de 2031: quem gasta 500 kWh por mês ou mais.',
+          'Quem gasta menos de 500 kWh pode aderir por vontade própria.',
+          'Ficam de fora as famílias da Tarifa Social e do Desconto Social, a iluminação pública e o pré-pagamento.',
+        ],
+      },
+      {
+        titulo: 'Antes de cobrar, a conta avisa',
+        paragrafos: [
+          'Antes de entrar, o consumidor é avisado pela distribuidora e recebe, por pelo menos três contas, quanto pagaria na Hora Certa, só para informação, sem cobrança.',
+          'Durante a transição, quem preferir pode ficar numa tarifa de preço único temporária, de 3,4% a 5,2% mais cara que a convencional, conforme a distribuidora, por até três anos a partir do início de cada etapa.',
+        ],
+      },
+      {
+        titulo: 'O que muda para quem tem energia solar',
+        paragrafos: [
+          'Quem já tem placa solar entra pelas mesmas etapas de consumo. A conta considera a energia recebida da rede antes do abatimento dos créditos; a energia solar usada direto na casa não entra nesse cálculo. Os direitos da Lei 14.300 continuam valendo, mas a compensação dos créditos passa a ser feita por horário.',
+          'Quem pedir a ligação de um sistema solar depois que a nova regra valer entra na Hora Certa automaticamente, independentemente do consumo, e sem a opção da tarifa de preço único.',
+          'Na simulação da ANEEL para 2028, entre cerca de 730 mil unidades com geração própria que entrariam pelo consumo, aproximadamente 66% teriam aumento na conta, em média de R$ 118 por mês; 24% ficariam iguais e 11% teriam redução.',
+        ],
+      },
+      {
+        titulo: 'Por que a bateria resolve',
+        paragrafos: [
+          'As placas geram de dia, quando a energia vai ser mais barata, e a casa gasta mais no começo da noite, que vai ser o horário mais caro. A bateria guarda a energia do dia e abastece a casa justamente nesse horário.',
+          'Para quem não tem placa, a bateria também ajuda: carrega nas horas baratas e abastece a casa nas horas caras. E, de quebra, segura os aparelhos essenciais quando a energia da rua cai.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'A Tarifa Hora Certa já está valendo?', a: 'Foi aprovada pela ANEEL em dezembro de 2026. A cobrança começa em abril de 2028, por etapas, para quem gasta mais; antes disso a conta só mostra, para informação, quanto você pagaria.' },
+      { q: 'A Tarifa Branca vai acabar?', a: 'A ANEEL diz que a Hora Certa moderniza a Tarifa Branca, mas não divulgou data de fim da Tarifa Branca. Hoje ela continua disponível para quem é atendido em baixa tensão.' },
+      { q: 'Minha conta vai ficar mais cara?', a: 'Depende do horário em que você gasta. Na simulação da ANEEL, com os hábitos de consumo atuais, 74% das casas sem geração própria incluídas no estudo teriam redução na conta. Para quem tem placa solar, a tendência é o contrário: a maioria pagaria mais.' },
+      { q: 'Instalei energia solar antes de 2023. Muda algo?', a: 'Os direitos da Lei 14.300 são preservados, e quem é da regra antiga (GD I) pode ficar na tarifa de preço único até 31 de dezembro de 2045, segundo a ANEEL.' },
+      { q: 'Carregador de carro elétrico em casa me coloca na Hora Certa?', a: 'Não por si só. Segundo a ANEEL, o carregador residencial para uso próprio não leva, sozinho, à entrada automática.' },
+    ],
+    whatsapp: 'Olá! Quero entender como a Tarifa Hora Certa afeta a minha conta e se a bateria vale a pena.',
+    fontes: [HORA_CERTA, HORA_CERTA_GD, LEI_14300],
+    atualizado: NOVAS,
+  },
+  {
     slug: 'energia-solar-funciona-quando-falta-energia',
     tipo: 'pergunta',
     rotulo: 'Falta de energia',
