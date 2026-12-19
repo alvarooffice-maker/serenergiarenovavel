@@ -192,8 +192,8 @@ const PERGUNTAS: Guia[] = [
     tipo: 'pergunta',
     rotulo: 'Homologação Equatorial',
     titulo: 'Quanto tempo leva a homologação na Equatorial Pará?',
-    tituloSeo: 'Homologação de energia solar na Equatorial Pará | SER',
-    descricao: 'As etapas e os prazos que a ANEEL dá à Equatorial para ligar o seu sistema solar, o que costuma atrasar e o que a SER faz para andar mais rápido.',
+    tituloSeo: 'Homologação na Equatorial Pará: prazos e etapas | SER',
+    descricao: 'A Equatorial tem até 15 dias para responder e até 5 dias úteis para a vistoria. Veja as etapas da homologação solar no Pará e o que costuma atrasar.',
     chamada: 'A homologação é a aprovação do seu sistema pela Equatorial. Veja as etapas, os prazos que a ANEEL dá à distribuidora e o que costuma atrasar.',
     resposta: 'Pelas regras da ANEEL (Resolução 1.000/2021), para sistemas residenciais sem necessidade de obra na rede, a Equatorial tem até 15 dias para responder ao pedido de conexão e até 5 dias úteis para fazer a vistoria e trocar o medidor depois que tudo é aprovado. Na prática, o tempo total depende da documentação e de exigências da distribuidora; a SER cuida de todo o processo.',
     secoes: [

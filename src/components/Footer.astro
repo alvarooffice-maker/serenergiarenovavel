@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/ser_logo.jpg';
 import { PRODUTOS } from '../data/produtos';
-import { INSTAGRAM_URL, INSTAGRAM_HANDLE, EMAIL, TELEFONE, WHATSAPP_URL, CNPJ, RAZAO_SOCIAL } from '../data/site';
+import { INSTAGRAM_URL, INSTAGRAM_HANDLE, EMAIL, TELEFONE, WHATSAPP_SITE_URL, CNPJ, RAZAO_SOCIAL } from '../data/site';
 
 const ano = new Date().getFullYear();
 ---
@@ -33,7 +33,7 @@ const ano = new Date().getFullYear();
     <div>
       <p class="footer-title">Contato</p>
       <ul>
-        <li><a href={WHATSAPP_URL} target="_blank" rel="noopener">WhatsApp {TELEFONE}</a></li>
+        <li><a href={WHATSAPP_SITE_URL} target="_blank" rel="noopener">WhatsApp {TELEFONE}</a></li>
         <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
         <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener">Instagram {INSTAGRAM_HANDLE}</a></li>
         <li>Belém/PA e região</li>

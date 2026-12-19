@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/ser_logo.jpg';
-import { WHATSAPP_URL, WHATSAPP_ICON_PATH, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../data/site';
+import { WHATSAPP_SITE_URL, WHATSAPP_ICON_PATH, INSTAGRAM_URL, INSTAGRAM_HANDLE } from '../data/site';
 import { REELS_CLIENTES, INSTALACOES, AVALIACOES, MARCAS } from '../data/prova-social';
 import { PRODUTOS } from '../data/produtos';
 
@@ -34,7 +34,7 @@ const instagramIcon = '<rect x="2" y="2" width="20" height="20" rx="5"/><circle 
     <a class="nav-insta" href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label={`Instagram ${INSTAGRAM_HANDLE}`}>
       <svg viewBox="0 0 24 24" set:html={instagramIcon} />
     </a>
-    <a class="nav-cta" href={WHATSAPP_URL} target="_blank" rel="noopener" aria-label="Orçamento grátis pelo WhatsApp">
+    <a class="nav-cta" href={WHATSAPP_SITE_URL} target="_blank" rel="noopener" aria-label="Orçamento grátis pelo WhatsApp">
       <svg viewBox="0 0 24 24"><path d={WHATSAPP_ICON_PATH}/></svg>
       <span>Orçamento Grátis</span>
     </a>
