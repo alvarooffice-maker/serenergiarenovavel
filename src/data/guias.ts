@@ -38,6 +38,8 @@ const REAJUSTE_2026 = { nome: 'O Liberal, reajuste de 2026', url: 'https://www.o
 const GREENER = { nome: 'Greener via pv magazine (1º semestre de 2026)', url: 'https://www.pv-magazine.com/2026/09/26/pv-system-costs-increase-7-percent-brazil-h1/' };
 const REN_1000 = { nome: 'Resolução ANEEL 1.000/2021', url: 'https://www2.aneel.gov.br/cedoc/ren20211000.html' };
 const ATUALIZADO = '2026-11-08';
+const PRODIST_3 = { nome: 'ANEEL, PRODIST Módulo 3 (REN 956/2021)', url: 'https://www2.aneel.gov.br/cedoc/aren2021956_prodist_modulo_3_v8.pdf' };
+const NOVAS = '2026-12-19';
 
 // Tarifa residencial (B1) da Equatorial Pará, REH ANEEL 3.608/2026: TUSD R$ 754,30/MWh + TE R$ 288,92/MWh, sem impostos.
 const CONTA_IMPOSTOS = 'cerca de R$ 1,36 a R$ 1,41 por kWh com ICMS, PIS e COFINS (aproximado, sem bandeira e sem iluminação pública)';
@@ -237,6 +239,145 @@ const PERGUNTAS: Guia[] = [
     whatsapp: 'Olá! Tenho dúvidas sobre a homologação de energia solar na Equatorial.',
     fontes: [REN_1000],
     atualizado: ATUALIZADO,
+  },
+
+  // 19/12/2026: perguntas com procura no autocompletar do Google e do YouTube (falta de energia, bateria, apartamento).
+  {
+    slug: 'energia-solar-funciona-quando-falta-energia',
+    tipo: 'pergunta',
+    rotulo: 'Falta de energia',
+    titulo: 'Energia solar funciona quando falta energia?',
+    tituloSeo: 'Energia solar funciona quando falta energia? | SER',
+    descricao: 'O sistema solar comum desliga quando a energia da rua cai, por segurança. Veja por que isso acontece e o que mantém a casa ligada: a bateria.',
+    chamada: 'Muita gente se surpreende: a energia da rua cai e as placas param junto. Entenda por que e como resolver.',
+    resposta: 'O sistema solar comum, ligado à rede da Equatorial, desliga quando a energia da rua cai, mesmo com sol. É uma regra de segurança da ANEEL: o inversor não pode mandar energia para a rede enquanto ela está sem luz, porque um técnico pode estar trabalhando nos fios. Para a casa continuar com luz na queda, o sistema precisa de bateria.',
+    secoes: [
+      {
+        titulo: 'Por que o sistema desliga',
+        paragrafos: [
+          'As regras da ANEEL para quem gera a própria energia exigem a proteção chamada anti-ilhamento: quando a rede da distribuidora fica sem energia, o sistema tem de se desligar dela. Nos sistemas com inversor, essa proteção já vem dentro do aparelho.',
+          'Sem essa proteção, as placas poderiam mandar energia para os fios da rua durante um conserto, com risco para quem está trabalhando. Por isso o inversor comum desliga sozinho e volta a funcionar quando a energia da rua retorna.',
+        ],
+      },
+      {
+        titulo: 'O que mantém a casa ligada',
+        paragrafos: ['Para ter energia durante a queda, o sistema precisa de três coisas:'],
+        lista: [
+          'Bateria, que guarda energia para usar quando a rua cair.',
+          'Inversor híbrido, que separa a casa da rede na queda e passa a usar as placas e a bateria.',
+          'Um circuito com os aparelhos que você escolhe manter ligados, como geladeira, luzes, internet e ventilador.',
+        ],
+      },
+      {
+        titulo: 'Quantas baterias eu preciso?',
+        paragrafos: [
+          'Depende de quanto tempo a energia costuma faltar e do que precisa continuar ligado. Uma geladeira e a internet por algumas horas pedem pouca bateria; ar-condicionado a noite inteira pede bem mais.',
+          'Na calculadora de baterias do simulador da SER você marca os aparelhos e o tempo e vê a estimativa na hora.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Se faltar energia de dia, com sol, as placas funcionam?', a: 'No sistema comum, não. Ele desliga junto com a rede, mesmo com sol forte. Só o sistema com bateria e inversor híbrido continua alimentando a casa.' },
+      { q: 'Dá para colocar bateria num sistema que já tenho?', a: 'Na maioria dos casos, sim. Pode ser preciso trocar ou acrescentar o inversor. A SER avalia o seu sistema e diz o que muda.' },
+      { q: 'A bateria segura a casa inteira?', a: 'Pode, mas costuma sair caro. O mais comum é escolher os aparelhos essenciais e dimensionar a bateria para eles.' },
+    ],
+    whatsapp: 'Olá! Quero que a minha casa continue com energia quando faltar luz. Como funciona a bateria?',
+    fontes: [PRODIST_3],
+    atualizado: NOVAS,
+  },
+  {
+    slug: 'energia-solar-com-bateria-como-funciona',
+    tipo: 'pergunta',
+    rotulo: 'Solar com bateria',
+    titulo: 'Energia solar com bateria: como funciona e vale a pena?',
+    tituloSeo: 'Energia solar com bateria: como funciona e vale a pena | SER',
+    descricao: 'Como o sistema solar com bateria funciona de dia, à noite e na queda de energia, quando vale a pena em Belém e por que bateria de carro não serve.',
+    chamada: 'A bateria guarda a energia do sol para usar depois: à noite ou quando a energia da rua cair. Veja como funciona e para quem compensa.',
+    resposta: 'No sistema com bateria, as placas abastecem a casa de dia e carregam a bateria; à noite ou numa queda de energia, a casa usa o que ficou guardado. A Lei 14.300 garante a ligação à rede de sistemas com ou sem armazenamento. Vale mais a pena para quem sofre com quedas de energia, precisa manter aparelhos essenciais ligados ou quer usar à noite a energia gerada de dia.',
+    secoes: [
+      {
+        titulo: 'Como funciona ao longo do dia',
+        paragrafos: [],
+        tabela: {
+          colunas: ['Momento', 'O que acontece'],
+          linhas: [
+            ['Dia, com sol', 'As placas abastecem a casa e carregam a bateria. O que sobra vai para a rede como crédito.'],
+            ['Noite', 'A casa usa a energia da bateria e, quando ela acaba, a da rede.'],
+            ['Queda de energia', 'O inversor híbrido separa a casa da rede e os aparelhos escolhidos continuam ligados pela bateria.'],
+          ],
+        },
+      },
+      {
+        titulo: 'O que tem num sistema com bateria',
+        paragrafos: [],
+        lista: [
+          'Placas solares, as mesmas do sistema comum.',
+          'Inversor híbrido, que trabalha com a rede e com a bateria ao mesmo tempo.',
+          'Bateria estacionária de lítio, feita para carregar e descarregar todos os dias.',
+          'Quadro com os circuitos que ficam ligados na queda.',
+        ],
+      },
+      {
+        titulo: 'Quando vale a pena',
+        paragrafos: [
+          'Vale a pena para quem tem quedas de energia frequentes, para quem não pode ficar sem geladeira, internet, câmeras ou aparelho médico, e para comércios que perdem venda quando a luz cai.',
+          'Também ajuda na economia: a energia guardada e usada em casa não passa pela rede como crédito, e por isso não entra na cobrança do Fio B prevista na Lei 14.300.',
+          'Se a energia quase nunca cai na sua rua e o objetivo é só baixar a conta, o sistema comum continua sendo o de melhor retorno. A SER mostra as duas opções lado a lado no orçamento.',
+        ],
+      },
+      {
+        titulo: 'E a bateria de carro?',
+        paragrafos: [
+          'Bateria de carro é feita para dar partida no motor, não para descarregar todos os dias. Usada num sistema solar, perde a capacidade rápido. Para casa e comércio, o certo é a bateria estacionária, de preferência de lítio.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Com bateria eu fico livre da Equatorial?', a: 'Não é o mais comum. O sistema com bateria continua ligado à rede, que cobre os dias de pouco sol. Ficar totalmente fora da rede (off grid) exige muito mais bateria.' },
+      { q: 'Quanto tempo dura a bateria?', a: 'Depende do modelo e de quanto ela é descarregada por dia. O fabricante informa a vida útil em ciclos e a garantia; a SER mostra esses dados no orçamento.' },
+      { q: 'Quantas baterias eu preciso?', a: 'Depende dos aparelhos e do tempo sem energia. Use a calculadora de baterias do simulador da SER para ter uma estimativa na hora.' },
+    ],
+    whatsapp: 'Olá! Quero um orçamento de energia solar com bateria.',
+    fontes: [LEI_14300],
+    atualizado: NOVAS,
+  },
+  {
+    slug: 'energia-solar-em-apartamento',
+    tipo: 'pergunta',
+    rotulo: 'Apartamento',
+    titulo: 'Dá para ter energia solar em apartamento?',
+    tituloSeo: 'Energia solar em apartamento: dá para ter? | SER',
+    descricao: 'Sim, mesmo sem telhado próprio. Veja os 3 caminhos previstos na Lei 14.300: placas em outro imóvel seu, no telhado do prédio ou por assinatura solar.',
+    chamada: 'Morar em apartamento não impede de economizar com energia solar. A lei prevê caminhos para quem não tem telhado.',
+    resposta: 'Dá, sim. Quem mora em apartamento pode gerar em outro imóvel seu atendido pela Equatorial e usar os créditos na conta do apartamento, participar de um sistema no telhado do próprio prédio ou entrar numa usina compartilhada por assinatura, sem instalar nada. Os três caminhos estão previstos na Lei 14.300/2022.',
+    secoes: [
+      {
+        titulo: '1. Placas em outro imóvel seu',
+        paragrafos: [
+          'Se você tem uma casa, um terreno ou um ponto comercial no seu nome, atendido pela mesma distribuidora, as placas podem ficar lá e os créditos abatem a conta do apartamento. A lei chama isso de autoconsumo remoto.',
+        ],
+      },
+      {
+        titulo: '2. No telhado do prédio',
+        paragrafos: [
+          'O condomínio pode instalar um sistema na cobertura e dividir os créditos entre os apartamentos que participarem. A lei trata isso como empreendimento com múltiplas unidades consumidoras. A decisão passa pela assembleia do condomínio.',
+        ],
+      },
+      {
+        titulo: '3. Assinatura solar',
+        paragrafos: [
+          'Você entra numa usina compartilhada (por consórcio ou cooperativa, a chamada geração compartilhada) e recebe créditos de energia na conta, sem obra e sem investir na instalação. Serve também para quem mora de aluguel.',
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Moro de aluguel. Posso ter energia solar?', a: 'Sim. A assinatura solar não exige obra no imóvel, e os créditos vão para a conta de luz no seu nome.' },
+      { q: 'Posso pôr placas na minha varanda?', a: 'Em geral a varanda tem pouco espaço e sombra, e qualquer instalação na fachada depende do condomínio. Para economia de verdade, os caminhos acima rendem mais.' },
+      { q: 'Os créditos podem ir para a conta de um parente?', a: 'No autoconsumo remoto, as contas precisam ser do mesmo titular. Para outras pessoas, o caminho é a geração compartilhada, por consórcio ou cooperativa.' },
+    ],
+    whatsapp: 'Olá! Moro em apartamento e quero saber como ter energia solar.',
+    fontes: [LEI_14300],
+    atualizado: NOVAS,
   },
 ];
 
