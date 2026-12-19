@@ -40,6 +40,8 @@ const REN_1000 = { nome: 'Resolução ANEEL 1.000/2021', url: 'https://www2.anee
 const ATUALIZADO = '2026-11-08';
 const PRODIST_3 = { nome: 'ANEEL, PRODIST Módulo 3 (REN 956/2021)', url: 'https://www2.aneel.gov.br/cedoc/aren2021956_prodist_modulo_3_v8.pdf' };
 const NOVAS = '2026-12-19';
+const TARIFA_BRANCA = { nome: 'ANEEL, perguntas frequentes sobre a Tarifa Branca', url: 'https://www.gov.br/aneel/pt-br/assuntos/tarifas/tarifa-branca/perguntas-frequentes-sobre-tarifa-branca' };
+const HORA_CERTA = { nome: 'ANEEL, o que muda com a Tarifa Hora Certa', url: 'https://www.gov.br/aneel/pt-br/assuntos/noticias/2026/entenda-o-que-muda-na-sua-conta-de-energia-com-a-aprovacao-da-tarifa-hora-certa' };
 
 // Tarifa residencial (B1) da Equatorial Pará, REH ANEEL 3.608/2026: TUSD R$ 754,30/MWh + TE R$ 288,92/MWh, sem impostos.
 const CONTA_IMPOSTOS = 'cerca de R$ 1,36 a R$ 1,41 por kWh com ICMS, PIS e COFINS (aproximado, sem bandeira e sem iluminação pública)';
@@ -347,9 +349,9 @@ const PERGUNTAS: Guia[] = [
     rotulo: 'Apartamento',
     titulo: 'Dá para ter energia solar em apartamento?',
     tituloSeo: 'Energia solar em apartamento: dá para ter? | SER',
-    descricao: 'Sim, mesmo sem telhado próprio. Veja os 3 caminhos previstos na Lei 14.300: placas em outro imóvel seu, no telhado do prédio ou por assinatura solar.',
-    chamada: 'Morar em apartamento não impede de economizar com energia solar. A lei prevê caminhos para quem não tem telhado.',
-    resposta: 'Dá, sim. Quem mora em apartamento pode gerar em outro imóvel seu atendido pela Equatorial e usar os créditos na conta do apartamento, participar de um sistema no telhado do próprio prédio ou entrar numa usina compartilhada por assinatura, sem instalar nada. Os três caminhos estão previstos na Lei 14.300/2022.',
+    descricao: 'Sim, mesmo sem telhado próprio: placas em outro imóvel seu, no telhado do prédio ou bateria com Tarifa Branca. Veja como cada caminho funciona.',
+    chamada: 'Morar em apartamento não impede de economizar. Há caminhos para quem não tem telhado, e um deles nem precisa de placa.',
+    resposta: 'Dá, sim. Quem mora em apartamento pode gerar em outro imóvel seu atendido pela Equatorial e usar os créditos na conta do apartamento, ou participar de um sistema no telhado do próprio prédio, os dois previstos na Lei 14.300/2022. Um terceiro caminho dispensa placas: bateria no apartamento com a Tarifa Branca, carregando nas horas em que a energia é mais barata e usando nas horas mais caras.',
     secoes: [
       {
         titulo: '1. Placas em outro imóvel seu',
@@ -364,19 +366,29 @@ const PERGUNTAS: Guia[] = [
         ],
       },
       {
-        titulo: '3. Assinatura solar',
+        titulo: '3. Bateria com a Tarifa Branca',
         paragrafos: [
-          'Você entra numa usina compartilhada (por consórcio ou cooperativa, a chamada geração compartilhada) e recebe créditos de energia na conta, sem obra e sem investir na instalação. Serve também para quem mora de aluguel.',
+          'A Tarifa Branca é uma opção da conta de luz para quem é atendido em baixa tensão, como a maioria das casas e apartamentos. Nela o preço muda com o horário: a energia fica mais cara em cerca de três horas no começo da noite (a ponta) e na hora antes e depois (o intermediário), e mais barata no resto do dia, da madrugada e o dia inteiro nos fins de semana e feriados.',
+          'A bateria aproveita essa diferença: carrega nas horas baratas e abastece o apartamento nas horas caras. Assim, quase toda a energia que você usa é paga pelo preço mais baixo, sem precisar de telhado nem de placa. E, quando a energia da rua cai, a bateria mantém os aparelhos essenciais ligados.',
+          'A Tarifa Branca não compensa para quem concentra o consumo no começo da noite e não tem como mudar isso; é justamente esse consumo que a bateria passa a cobrir. A SER compara a sua conta atual com a Tarifa Branca antes de indicar a bateria.',
+        ],
+      },
+      {
+        titulo: 'E a Tarifa Hora Certa?',
+        paragrafos: [
+          'Em dezembro de 2026 a ANEEL aprovou a Tarifa Hora Certa, que moderniza a Tarifa Branca. A cobrança começa em abril de 2028, por etapas: primeiro para quem gasta, em média, 1.800 kWh por mês ou mais; em 2029, 1.000 kWh; em 2031, 500 kWh. Quem gasta menos pode aderir por vontade própria. Famílias da Tarifa Social ficam de fora.',
+          'A lógica é a mesma: energia mais cara em três horas seguidas no começo da noite e mais barata no resto do dia e nos fins de semana e feriados. Os horários e os valores exatos são definidos para cada distribuidora. Quem já tiver bateria em casa sai na frente quando a cobrança por horário chegar.',
         ],
       },
     ],
     faq: [
-      { q: 'Moro de aluguel. Posso ter energia solar?', a: 'Sim. A assinatura solar não exige obra no imóvel, e os créditos vão para a conta de luz no seu nome.' },
+      { q: 'Moro de aluguel. Dá para economizar?', a: 'Sim. A bateria com a Tarifa Branca não precisa de telhado nem de placa, e a troca de tarifa é pedida à Equatorial pelo titular da conta. Combine a instalação com o proprietário.' },
       { q: 'Posso pôr placas na minha varanda?', a: 'Em geral a varanda tem pouco espaço e sombra, e qualquer instalação na fachada depende do condomínio. Para economia de verdade, os caminhos acima rendem mais.' },
-      { q: 'Os créditos podem ir para a conta de um parente?', a: 'No autoconsumo remoto, as contas precisam ser do mesmo titular. Para outras pessoas, o caminho é a geração compartilhada, por consórcio ou cooperativa.' },
+      { q: 'Os créditos podem ir para a conta de um parente?', a: 'No autoconsumo remoto, as contas precisam ser do mesmo titular. Para outras pessoas, a lei prevê a geração compartilhada, por consórcio ou cooperativa.' },
+      { q: 'A bateria vale a pena só para a tarifa?', a: 'Depende do seu consumo no começo da noite e da diferença de preço entre os horários na Equatorial. A SER faz a conta com a sua fatura antes de indicar.' },
     ],
-    whatsapp: 'Olá! Moro em apartamento e quero saber como ter energia solar.',
-    fontes: [LEI_14300],
+    whatsapp: 'Olá! Moro em apartamento e quero saber como economizar com energia solar ou bateria.',
+    fontes: [LEI_14300, TARIFA_BRANCA, HORA_CERTA],
     atualizado: NOVAS,
   },
 ];
